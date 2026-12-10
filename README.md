@@ -163,14 +163,14 @@ export default ((rig) => {
 }) satisfies RigScript;
 ```
 
-* Exemplo completo: `examples/scripts/spin-kick.ts` (chute giratório de 0,8 s com evento `hit`). `pnpm sample` aplica o exemplo na Justice.
+* Exemplo completo: `examples/scripts/spin-kick.ts` (chute giratório de 0,8 s com evento `hit`). O catálogo side que o export não trazia está em `examples/scripts/side-catalog.ts`. `pnpm sample` aplica os dois na Justice.
 * Fluxo recomendado para IA: `info` → escrever o script → `apply` → `render` → olhar a folha de contato → corrigir os números → repetir.
 * Depois abra o resultado no editor (**Open** no zip/projeto) para ajustes manuais; o formato é o mesmo.
 
 ## O que tem no exemplo da Justice
 
 * `front`: `idle` (respiração), `jump`, `hurt` (piscar vermelho via cor do slot)
-* `side`: `idle`, `walk` (ciclo de caminhada), `punch` (evento `hit`), `jump` (eventos `takeoff`/`land`), `spin_kick` (chute giratório, gerado pela CLI; evento `hit`)
+* `side`: `idle`, `walk` (`footstep`), `run` (`footstep`), `fly_idle`, `fly_move`, `punch` (`hit`), `kick` (`whoosh`, `hit`), `spin_kick` (`whoosh`, `hit`, `land`), `jump` (`takeoff`, `land`), `cast` (`cast`), `hurt` (`hurt`), `ko`, `down_idle`, `crawl`, `all_fours`, `grab_struggle`, `drag`, `captive_idle`
 * `back`: `idle`
 
 O projeto do editor está em `apps/editor/public/samples/justice.srproj.json` e o export usado pelo demo em
