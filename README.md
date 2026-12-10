@@ -13,6 +13,7 @@ samples-src/justice partes PNG + parts.json da Justice (frente, lado, costas), f
 scripts/build-sample.ts  gera o projeto de exemplo e o export da Justice (pnpm sample)
 docs/FORMAT.md      especificação do formato (em inglês)
 docs/CLI.md         guia da CLI para agentes de IA (em inglês); AGENTS.md aponta para ele
+docs/ANIMATION_GUIDE.md  regras de animação para IA/animadores (em inglês)
 examples/scripts/   scripts de exemplo para `pnpm rig apply`
 ```
 
@@ -129,6 +130,9 @@ Sem PixiJS (servidor, ferramentas, testes) importe de `@sprite-rig/rig-core/core
 Existe uma CLI (`packages/rig-cli`) para criar, validar e **ver** animações sem abrir o editor — ideal para pedir a uma IA
 (ou a um script) que crie ou ajuste animações. Tudo roda em Node, sem navegador. Guia completo (em inglês, escrito para agentes):
 [`docs/CLI.md`](docs/CLI.md). Agentes de IA começam pelo [`AGENTS.md`](AGENTS.md).
+
+As regras de animação (nomes de views e membros `_L/_R`/`_near/_far`, timing, limites de rotação e escala, como consertar
+uma animação existente e o checklist de QA) estão em [`docs/ANIMATION_GUIDE.md`](docs/ANIMATION_GUIDE.md) (em inglês).
 
 ```bash
 pnpm rig info     apps/demo-game/public/justice/character.rig.json      # views, árvore de ossos, slots, animações

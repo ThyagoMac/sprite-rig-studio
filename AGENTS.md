@@ -5,6 +5,8 @@ and a Vite + TS demo game.
 
 * To create, validate, apply scripts to or **render/inspect animations**, use the CLI and read **[docs/CLI.md](docs/CLI.md)** first
   (`pnpm rig info | validate | render | apply`). Recommended loop: info → write script → apply → render → look at the contact sheet → fix.
+* **Before creating or fixing an animation, read [docs/ANIMATION_GUIDE.md](docs/ANIMATION_GUIDE.md)** (views/limb naming,
+  timing, joint and scale limits, how to fix without recreating, QA checklist).
 * The file format (`character.rig.json`, atlas, project file) is specified in **[docs/FORMAT.md](docs/FORMAT.md)**.
   Conventions: degrees, clockwise-positive, +y down; animation values are offsets from the setup pose.
 * A working example: `examples/scripts/spin-kick.ts`.

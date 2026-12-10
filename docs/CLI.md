@@ -1,5 +1,8 @@
 # Sprite Rig Studio CLI — guide for AI agents
 
+> Animator-level rules (views and limb naming, timing, joint/scale limits, fixing existing animations, QA checklist):
+> **[ANIMATION_GUIDE.md](ANIMATION_GUIDE.md)**. Read it before creating or fixing an animation.
+
 Create, validate and **look at** animations without opening the editor. Everything runs in Node (no browser),
 a typical render takes 1–2 seconds.
 
