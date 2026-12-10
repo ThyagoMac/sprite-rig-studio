@@ -17,7 +17,7 @@ describe("format validation", () => {
     (bad.views.front!.skeleton.bones[0] as unknown as Record<string, unknown>).x = "10";
     const r = validateCharacter(bad);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors.join()).toContain("bones.0.x");
+    if (!r.ok) expect(r.errors.join()).toContain("bones[0].x");
   });
 
   it("rejects semantic errors", () => {
@@ -31,9 +31,9 @@ describe("format validation", () => {
     if (!r.ok) {
       const all = r.errors.join("\n");
       expect(all).toContain('unknown bone "nope"');
-      expect(all).toContain('parent "ghost"');
-      expect(all).toContain("not sorted");
-      expect(all).toContain('defaultView "side"');
+      expect(all).toContain('unknown parent bone "ghost"');
+      expect(all).toContain("keys must be sorted");
+      expect(all).toContain("view \"side\" does not exist");
     }
     expect(() => parseCharacter(c)).toThrow(/Invalid rig file/);
   });

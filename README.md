@@ -6,11 +6,14 @@ editor e o personagem no jogo, então o que você vê no editor é o que roda no
 
 ```
 packages/rig-core   formato (tipos + validação), matemática de ossos, interpolação, renderer PixiJS, loader
+packages/rig-cli    CLI para IA/CI: info, validate, render (GIF/folha de contato), apply (scripts)
 apps/editor         editor (Vite + React + zustand). O viewport usa rig-core + PixiJS direto, fora do React
 apps/demo-game      "jogo" de exemplo (Vite + TS puro, sem React) que carrega a Justice exportada
 samples-src/justice partes PNG + parts.json da Justice (frente, lado, costas), fonte do exemplo
 scripts/build-sample.ts  gera o projeto de exemplo e o export da Justice (pnpm sample)
 docs/FORMAT.md      especificação do formato (em inglês)
+docs/CLI.md         guia da CLI para agentes de IA (em inglês); AGENTS.md aponta para ele
+examples/scripts/   scripts de exemplo para `pnpm rig apply`
 ```
 
 ## Como rodar
@@ -23,7 +26,8 @@ pnpm dev          # editor em http://localhost:5173 (abre já com a Justice)
 pnpm dev:game     # demo do jogo em http://localhost:5174
 pnpm test         # testes (vitest) das regras críticas
 pnpm build        # typecheck + build de produção de tudo
-pnpm sample       # regenera o exemplo da Justice a partir de samples-src/
+pnpm sample       # regenera o exemplo da Justice a partir de samples-src/ (e reaplica examples/scripts/spin-kick.ts)
+pnpm rig <comando>  # CLI (veja "Usando com IA / linha de comando")
 ```
 
 Na primeira vez o editor carrega o exemplo da Justice. Depois disso ele restaura o autosave do navegador
@@ -120,10 +124,49 @@ API principal do `RigInstance`: `play(nome, loop, mix)`, `stop()`, `setTime(s)`,
 `setSkin(nome)`, `flipX`, `timeScale`, `paused`, `onEvent`, `onComplete`, `animationNames`, `viewNames`.
 Sem PixiJS (servidor, ferramentas, testes) importe de `@sprite-rig/rig-core/core`.
 
+## Usando com IA / linha de comando
+
+Existe uma CLI (`packages/rig-cli`) para criar, validar e **ver** animações sem abrir o editor — ideal para pedir a uma IA
+(ou a um script) que crie ou ajuste animações. Tudo roda em Node, sem navegador. Guia completo (em inglês, escrito para agentes):
+[`docs/CLI.md`](docs/CLI.md). Agentes de IA começam pelo [`AGENTS.md`](AGENTS.md).
+
+```bash
+pnpm rig info     apps/demo-game/public/justice/character.rig.json      # views, árvore de ossos, slots, animações
+pnpm rig validate apps/demo-game/public/justice/character.rig.json      # erros com caminho JSON (exit code 1 se inválido; --json)
+pnpm rig apply    caminho/character.rig.json meu-script.ts --dry-run    # roda um script que edita o personagem
+pnpm rig render   caminho/character.rig.json spin_kick --view side --scale 0.5   # GIF + folha de contato com frames numerados
+pnpm rig render   caminho/character.rig.json spin_kick --view side --pose 0.4    # um único PNG no tempo 0,4 s
+```
+
+* O caminho pode ser `character.rig.json` (com `atlas.json` + `atlas.png` ao lado), o zip exportado ou um projeto `.srproj.json`.
+  `apply` grava de volta no mesmo formato (ou em `--out arquivo.zip`), depois de validar. Nada é gravado se o resultado for inválido.
+* `render` gera `<anim>_<view>.gif` e `<anim>_<view>.sheet.png` (frame, tempo e eventos sob cada quadro). Opções: `--bones`, `--onion`,
+  `--fps`, `--scale`, `--format gif,png-sheet,frames`.
+* Um script é curto:
+
+```ts
+import type { RigScript } from "../../packages/rig-cli/src/api";
+
+export default ((rig) => {
+  rig.use("side");
+  rig.addAnimation("wave", { duration: 1, overwrite: true });
+  rig.poses("wave", {
+    0:   { upper_arm_near: 0 },
+    0.5: { upper_arm_near: -120 },   // rotação em graus; negativo = para frente na view de lado
+    1:   { upper_arm_near: 0 },
+  });
+  rig.addEvent("wave", 0.5, "hit");
+}) satisfies RigScript;
+```
+
+* Exemplo completo: `examples/scripts/spin-kick.ts` (chute giratório de 0,8 s com evento `hit`). `pnpm sample` aplica o exemplo na Justice.
+* Fluxo recomendado para IA: `info` → escrever o script → `apply` → `render` → olhar a folha de contato → corrigir os números → repetir.
+* Depois abra o resultado no editor (**Open** no zip/projeto) para ajustes manuais; o formato é o mesmo.
+
 ## O que tem no exemplo da Justice
 
 * `front`: `idle` (respiração), `jump`, `hurt` (piscar vermelho via cor do slot)
-* `side`: `idle`, `walk` (ciclo de caminhada), `punch` (evento `hit`), `jump` (eventos `takeoff`/`land`)
+* `side`: `idle`, `walk` (ciclo de caminhada), `punch` (evento `hit`), `jump` (eventos `takeoff`/`land`), `spin_kick` (chute giratório, gerado pela CLI; evento `hit`)
 * `back`: `idle`
 
 O projeto do editor está em `apps/editor/public/samples/justice.srproj.json` e o export usado pelo demo em

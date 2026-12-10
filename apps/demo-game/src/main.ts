@@ -43,7 +43,7 @@ for (const [name, r] of [["hero", hero], ["front", front], ["back", back]] as [s
   r.onEvent((e, anim) => addLog(`${name}.${anim} -> ${e.name} @${e.time.toFixed(2)}s`));
 }
 hero.onComplete((anim) => {
-  if (!["punch", "jump"].includes(anim)) return;
+  if (!["punch", "jump", "spin_kick"].includes(anim)) return;
   state.busy = false;
   hero.play(state.speed ? "walk" : "idle", true, 0.1);
 });
@@ -86,6 +86,10 @@ addEventListener("keydown", (e) => {
   if (e.key.toLowerCase() === "j" && !state.busy) {
     state.busy = true;
     hero.play("punch", false, 0.06);
+  }
+  if (e.key.toLowerCase() === "k" && !state.busy && hero.animationNames.includes("spin_kick")) {
+    state.busy = true;
+    hero.play("spin_kick", false, 0.06);
   }
   if (e.key.toLowerCase() === "h") front.play("hurt", false, 0.05);
 });
