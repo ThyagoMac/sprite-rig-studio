@@ -1,0 +1,23 @@
+{
+  "name": "sprite-rig-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.34.6",
+  "scripts": {
+    "dev": "pnpm --filter @sprite-rig/editor dev",
+    "dev:game": "pnpm --filter @sprite-rig/demo-game dev",
+    "build": "pnpm -r run build",
+    "test": "vitest run",
+    "typecheck": "pnpm -r run typecheck",
+    "sample": "tsx scripts/build-sample.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/pngjs": "^6.0.5",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

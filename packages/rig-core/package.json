@@ -1,0 +1,27 @@
+{
+  "name": "@sprite-rig/rig-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Runtime + format for sprite-rig-studio characters (pure TypeScript, PixiJS v8 renderer).",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./pixi": "./src/pixi/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "pixi.js": "^8.0.0"
+  },
+  "devDependencies": {
+    "pixi.js": "^8.23.0"
+  }
+}
