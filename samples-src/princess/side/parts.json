@@ -1,0 +1,793 @@
+{
+  "character": "UltraPrincess",
+  "view": "side",
+  "notes": [
+    "SIDE view: strict profile facing RIGHT (+x). Reference pose is a mid-stride (near leg forward, near arm back).",
+    "near = limb closer to the viewer = her anatomical RIGHT side (she faces right); far = anatomical LEFT. Names: *_near / *_far.",
+    "Far limbs are darkened (x0.84) copies of the near-limb art (copy_of field), placed with setup_rotation_deg so that the assembled pose matches the reference stride.",
+    "setup_rotation_deg = WORLD rotation of the part in the setup pose (+ = clockwise on screen). Local setup rotation of a bone = its setup_rotation_deg minus its parent's.",
+    "pivot = joint inside the part image; assembled_position = where the pivot sits in assembled_preview.png (canvas 254x528).",
+    "z: far arm < far leg < pelvis < near thigh/shin/foot < torso < orb < neck < braid_tip < braid_mid < braid < head < eyes < near arm < beam < flare.",
+    "braid / braid_mid / braid_tip = her single black braid hanging down her back, a 3-bone chain (braid child of head, pivot where it leaves the slicked-back hair); each lower piece overlaps the one above by 20 px.",
+    "beam + flare = light beam and star-like muzzle flare (separate generated art), both children of hand_near with the pivot at the flare centre just past the fingertips; the beam runs along the hand axis (forward when the arm is raised) and is meant to be scaled along its length (~2x) when fired. The game sample hides both in the setup pose and shows them in the punch.",
+    "eyes (child of head) and orb (child of torso) are WHITE/GREY glow art meant to be tinted by their slot colour (blue = charged in the setup pose, red = drained, pink = continuous drain).",
+    "rest_rotation_deg = limb axis angle from straight-down in the setup pose, + = clockwise on screen.",
+    "Hidden areas (back of the torso under the near arm and hair, collar under the chin) were inpainted."
+  ],
+  "scale": {
+    "assembled_height_px": 512,
+    "ingame_height_px": 256,
+    "hires_to_parts_ratio": 2.123
+  },
+  "assembled_canvas": {
+    "width": 254,
+    "height": 528
+  },
+  "parts": [
+    {
+      "name": "upper_arm_far",
+      "file": "parts/upper_arm_far.png",
+      "width": 52,
+      "height": 103,
+      "pivot": [
+        28.7,
+        21.2
+      ],
+      "parent": "torso",
+      "z": 2,
+      "assembled_position": [
+        124.8,
+        125.8
+      ],
+      "setup_rotation_deg": -38.7,
+      "image_side": "far",
+      "anatomical_side": "left",
+      "rest_rotation_deg": -27.0,
+      "copy_of": "upper_arm_near",
+      "hires": {
+        "file": "parts_hires/upper_arm_far.png",
+        "width": 110,
+        "height": 218,
+        "pivot": [
+          61.0,
+          45.0
+        ],
+        "assembled_position": [
+          265,
+          267
+        ]
+      }
+    },
+    {
+      "name": "forearm_far",
+      "file": "parts/forearm_far.png",
+      "width": 36,
+      "height": 93,
+      "pivot": [
+        21.7,
+        15.5
+      ],
+      "parent": "upper_arm_far",
+      "z": 3,
+      "assembled_position": [
+        160.1,
+        195.0
+      ],
+      "setup_rotation_deg": -47.8,
+      "image_side": "far",
+      "anatomical_side": "left",
+      "rest_rotation_deg": -37.6,
+      "copy_of": "forearm_near",
+      "hires": {
+        "file": "parts_hires/forearm_far.png",
+        "width": 76,
+        "height": 198,
+        "pivot": [
+          46.0,
+          33.0
+        ],
+        "assembled_position": [
+          340,
+          414
+        ]
+      }
+    },
+    {
+      "name": "hand_far",
+      "file": "parts/hand_far.png",
+      "width": 32,
+      "height": 78,
+      "pivot": [
+        14.6,
+        11.3
+      ],
+      "parent": "forearm_far",
+      "z": 4,
+      "assembled_position": [
+        195.0,
+        240.2
+      ],
+      "setup_rotation_deg": -21.7,
+      "image_side": "far",
+      "anatomical_side": "left",
+      "rest_rotation_deg": -18.9,
+      "copy_of": "hand_near",
+      "hires": {
+        "file": "parts_hires/hand_far.png",
+        "width": 67,
+        "height": 166,
+        "pivot": [
+          31.0,
+          24.0
+        ],
+        "assembled_position": [
+          414,
+          510
+        ]
+      }
+    },
+    {
+      "name": "thigh_far",
+      "file": "parts/thigh_far.png",
+      "width": 89,
+      "height": 159,
+      "pivot": [
+        32.5,
+        28.3
+      ],
+      "parent": "pelvis",
+      "z": 6,
+      "assembled_position": [
+        117.8,
+        254.4
+      ],
+      "setup_rotation_deg": 43.2,
+      "image_side": "far",
+      "anatomical_side": "left",
+      "rest_rotation_deg": 25.8,
+      "copy_of": "thigh_near",
+      "hires": {
+        "file": "parts_hires/thigh_far.png",
+        "width": 189,
+        "height": 338,
+        "pivot": [
+          69.0,
+          60.0
+        ],
+        "assembled_position": [
+          250,
+          540
+        ]
+      }
+    },
+    {
+      "name": "shin_far",
+      "file": "parts/shin_far.png",
+      "width": 65,
+      "height": 137,
+      "pivot": [
+        17.4,
+        20.3
+      ],
+      "parent": "thigh_far",
+      "z": 7,
+      "assembled_position": [
+        60.3,
+        373.0
+      ],
+      "setup_rotation_deg": 34.0,
+      "image_side": "far",
+      "anatomical_side": "left",
+      "rest_rotation_deg": 16.8,
+      "copy_of": "shin_near",
+      "hires": {
+        "file": "parts_hires/shin_far.png",
+        "width": 139,
+        "height": 290,
+        "pivot": [
+          37.0,
+          43.0
+        ],
+        "assembled_position": [
+          128,
+          792
+        ]
+      }
+    },
+    {
+      "name": "foot_far",
+      "file": "parts/foot_far.png",
+      "width": 67,
+      "height": 59,
+      "pivot": [
+        17.4,
+        15.5
+      ],
+      "parent": "shin_far",
+      "z": 8,
+      "assembled_position": [
+        33.9,
+        460.2
+      ],
+      "setup_rotation_deg": 16.0,
+      "image_side": "far",
+      "anatomical_side": "left",
+      "rest_rotation_deg": null,
+      "copy_of": "foot_near",
+      "hires": {
+        "file": "parts_hires/foot_far.png",
+        "width": 142,
+        "height": 126,
+        "pivot": [
+          37.0,
+          33.0
+        ],
+        "assembled_position": [
+          72,
+          977
+        ]
+      }
+    },
+    {
+      "name": "pelvis",
+      "file": "parts/pelvis.png",
+      "width": 71,
+      "height": 89,
+      "pivot": [
+        43.3,
+        36.3
+      ],
+      "parent": null,
+      "z": 30,
+      "assembled_position": [
+        122.5,
+        236.5
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "center",
+      "anatomical_side": "center",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/pelvis.png",
+        "width": 150,
+        "height": 190,
+        "pivot": [
+          92.0,
+          77.0
+        ],
+        "assembled_position": [
+          260,
+          502
+        ]
+      }
+    },
+    {
+      "name": "thigh_near",
+      "file": "parts/thigh_near.png",
+      "width": 89,
+      "height": 159,
+      "pivot": [
+        32.5,
+        28.3
+      ],
+      "parent": "pelvis",
+      "z": 32,
+      "assembled_position": [
+        124.8,
+        255.3
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "near",
+      "anatomical_side": "right",
+      "rest_rotation_deg": -17.4,
+      "hires": {
+        "file": "parts_hires/thigh_near.png",
+        "width": 189,
+        "height": 338,
+        "pivot": [
+          69.0,
+          60.0
+        ],
+        "assembled_position": [
+          265,
+          542
+        ]
+      }
+    },
+    {
+      "name": "shin_near",
+      "file": "parts/shin_near.png",
+      "width": 65,
+      "height": 137,
+      "pivot": [
+        17.4,
+        20.3
+      ],
+      "parent": "thigh_near",
+      "z": 33,
+      "assembled_position": [
+        158.7,
+        363.6
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "near",
+      "anatomical_side": "right",
+      "rest_rotation_deg": -17.2,
+      "hires": {
+        "file": "parts_hires/shin_near.png",
+        "width": 139,
+        "height": 290,
+        "pivot": [
+          37.0,
+          43.0
+        ],
+        "assembled_position": [
+          337,
+          772
+        ]
+      }
+    },
+    {
+      "name": "foot_near",
+      "file": "parts/foot_near.png",
+      "width": 67,
+      "height": 59,
+      "pivot": [
+        17.4,
+        15.5
+      ],
+      "parent": "shin_near",
+      "z": 34,
+      "assembled_position": [
+        189.4,
+        462.5
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "near",
+      "anatomical_side": "right",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/foot_near.png",
+        "width": 142,
+        "height": 126,
+        "pivot": [
+          37.0,
+          33.0
+        ],
+        "assembled_position": [
+          402,
+          982
+        ]
+      }
+    },
+    {
+      "name": "torso",
+      "file": "parts/torso.png",
+      "width": 87,
+      "height": 158,
+      "pivot": [
+        48.5,
+        142.7
+      ],
+      "parent": "pelvis",
+      "z": 40,
+      "assembled_position": [
+        123.4,
+        203.5
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "center",
+      "anatomical_side": "center",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/torso.png",
+        "width": 185,
+        "height": 336,
+        "pivot": [
+          103.0,
+          303.0
+        ],
+        "assembled_position": [
+          262,
+          432
+        ]
+      }
+    },
+    {
+      "name": "orb",
+      "file": "parts/orb.png",
+      "width": 23,
+      "height": 27,
+      "pivot": [
+        11.7,
+        12.5
+      ],
+      "parent": "torso",
+      "z": 41,
+      "assembled_position": [
+        149.3,
+        128.8
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "center",
+      "anatomical_side": "center",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/orb.png",
+        "width": 48,
+        "height": 58,
+        "pivot": [
+          24.9,
+          26.5
+        ],
+        "assembled_position": [
+          316.9,
+          273.5
+        ]
+      }
+    },
+    {
+      "name": "neck",
+      "file": "parts/neck.png",
+      "width": 35,
+      "height": 45,
+      "pivot": [
+        16.5,
+        30.1
+      ],
+      "parent": "torso",
+      "z": 45,
+      "assembled_position": [
+        109.3,
+        91.4
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "center",
+      "anatomical_side": "center",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/neck.png",
+        "width": 74,
+        "height": 95,
+        "pivot": [
+          35.0,
+          64.0
+        ],
+        "assembled_position": [
+          232,
+          194
+        ]
+      }
+    },
+    {
+      "name": "braid_tip",
+      "file": "parts/braid_tip.png",
+      "width": 21,
+      "height": 49,
+      "pivot": [
+        13.0,
+        10.4
+      ],
+      "parent": "braid_mid",
+      "z": 46,
+      "assembled_position": [
+        61.9,
+        149.3
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "center",
+      "anatomical_side": "center",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/braid_tip.png",
+        "width": 45,
+        "height": 103,
+        "pivot": [
+          27.5,
+          22.0
+        ],
+        "assembled_position": [
+          131.5,
+          317.0
+        ]
+      }
+    },
+    {
+      "name": "braid_mid",
+      "file": "parts/braid_mid.png",
+      "width": 24,
+      "height": 49,
+      "pivot": [
+        17.0,
+        10.4
+      ],
+      "parent": "braid",
+      "z": 47,
+      "assembled_position": [
+        74.9,
+        111.6
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "center",
+      "anatomical_side": "center",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/braid_mid.png",
+        "width": 52,
+        "height": 104,
+        "pivot": [
+          36.0,
+          22.0
+        ],
+        "assembled_position": [
+          159.0,
+          237.0
+        ]
+      }
+    },
+    {
+      "name": "braid",
+      "file": "parts/braid.png",
+      "width": 17,
+      "height": 52,
+      "pivot": [
+        14.4,
+        8.5
+      ],
+      "parent": "head",
+      "z": 48,
+      "assembled_position": [
+        84.1,
+        69.2
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "center",
+      "anatomical_side": "center",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/braid.png",
+        "width": 36,
+        "height": 110,
+        "pivot": [
+          30.5,
+          18.0
+        ],
+        "assembled_position": [
+          178.5,
+          147.0
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "file": "parts/head.png",
+      "width": 67,
+      "height": 71,
+      "pivot": [
+        30.6,
+        65.0
+      ],
+      "parent": "neck",
+      "z": 50,
+      "assembled_position": [
+        111.2,
+        77.2
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "center",
+      "anatomical_side": "center",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/head.png",
+        "width": 142,
+        "height": 150,
+        "pivot": [
+          65.0,
+          138.0
+        ],
+        "assembled_position": [
+          236,
+          164
+        ]
+      }
+    },
+    {
+      "name": "eyes",
+      "file": "parts/eyes.png",
+      "width": 16,
+      "height": 14,
+      "pivot": [
+        7.8,
+        6.4
+      ],
+      "parent": "head",
+      "z": 51,
+      "assembled_position": [
+        132.6,
+        47.9
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "center",
+      "anatomical_side": "center",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/eyes.png",
+        "width": 34,
+        "height": 29,
+        "pivot": [
+          16.5,
+          13.6
+        ],
+        "assembled_position": [
+          281.5,
+          101.6
+        ]
+      }
+    },
+    {
+      "name": "upper_arm_near",
+      "file": "parts/upper_arm_near.png",
+      "width": 52,
+      "height": 103,
+      "pivot": [
+        28.7,
+        21.2
+      ],
+      "parent": "torso",
+      "z": 60,
+      "assembled_position": [
+        85.7,
+        108.3
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "near",
+      "anatomical_side": "right",
+      "rest_rotation_deg": 11.7,
+      "hires": {
+        "file": "parts_hires/upper_arm_near.png",
+        "width": 110,
+        "height": 218,
+        "pivot": [
+          61.0,
+          45.0
+        ],
+        "assembled_position": [
+          182,
+          230
+        ]
+      }
+    },
+    {
+      "name": "forearm_near",
+      "file": "parts/forearm_near.png",
+      "width": 36,
+      "height": 93,
+      "pivot": [
+        21.7,
+        15.5
+      ],
+      "parent": "upper_arm_near",
+      "z": 61,
+      "assembled_position": [
+        72.1,
+        174.3
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "near",
+      "anatomical_side": "right",
+      "rest_rotation_deg": 10.1,
+      "hires": {
+        "file": "parts_hires/forearm_near.png",
+        "width": 76,
+        "height": 198,
+        "pivot": [
+          46.0,
+          33.0
+        ],
+        "assembled_position": [
+          153,
+          370
+        ]
+      }
+    },
+    {
+      "name": "hand_near",
+      "file": "parts/hand_near.png",
+      "width": 32,
+      "height": 78,
+      "pivot": [
+        14.6,
+        11.3
+      ],
+      "parent": "forearm_near",
+      "z": 62,
+      "assembled_position": [
+        60.3,
+        240.2
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "near",
+      "anatomical_side": "right",
+      "rest_rotation_deg": 2.7,
+      "hires": {
+        "file": "parts_hires/hand_near.png",
+        "width": 67,
+        "height": 166,
+        "pivot": [
+          31.0,
+          24.0
+        ],
+        "assembled_position": [
+          128,
+          510
+        ]
+      }
+    },
+    {
+      "name": "beam",
+      "file": "parts/beam.png",
+      "width": 77,
+      "height": 216,
+      "pivot": [
+        38.6,
+        0.9
+      ],
+      "parent": "hand_near",
+      "z": 63,
+      "assembled_position": [
+        62.2,
+        287.3
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "near",
+      "anatomical_side": "right",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/beam.png",
+        "width": 163,
+        "height": 458,
+        "pivot": [
+          82.0,
+          2.0
+        ],
+        "assembled_position": [
+          132,
+          610
+        ]
+      }
+    },
+    {
+      "name": "flare",
+      "file": "parts/flare.png",
+      "width": 96,
+      "height": 110,
+      "pivot": [
+        48.5,
+        67.4
+      ],
+      "parent": "hand_near",
+      "z": 64,
+      "assembled_position": [
+        62.2,
+        287.3
+      ],
+      "setup_rotation_deg": 0.0,
+      "image_side": "near",
+      "anatomical_side": "right",
+      "rest_rotation_deg": null,
+      "hires": {
+        "file": "parts_hires/flare.png",
+        "width": 204,
+        "height": 234,
+        "pivot": [
+          103.0,
+          143.0
+        ],
+        "assembled_position": [
+          132,
+          610
+        ]
+      }
+    }
+  ]
+}

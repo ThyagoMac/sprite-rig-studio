@@ -1,0 +1,63 @@
+{
+  "character": "UltraPrincess",
+  "id": "princess",
+  "design": "adult (21+) alien light-goddess (a Luminis), regal and proud; continuous silver skin with a chrome sheen over the whole body (smooth, featureless chrome bodysuit look, non-explicit); short black hair slicked back with a single braid down her back (no bun); red tribal V stripes on the shoulders and chest, red markings on the hips and thighs, red stripes on the back too; round crystal orb on the chest (energy meter); long red gloves, red thigh-high boots; no cape, no mask; eyes glow the colour of the orb (blue = charged, red = drained, pink = continuous drain)",
+  "scale": {
+    "assembled_height_px": 512,
+    "ingame_height_px": 256,
+    "parts": "2x of in-game",
+    "parts_hires": "~2.1x of parts (source resolution)"
+  },
+  "rotation_convention": "degrees, + = clockwise on screen (y down)",
+  "views": {
+    "front": {
+      "dir": "front/",
+      "facing": "viewer",
+      "pose": "neutral A-pose",
+      "part_count": 18,
+      "limb_suffix": "_L/_R = IMAGE side; front L (image-left) = anatomical RIGHT",
+      "has_setup_rotation": false,
+      "extra": "eyes (child of head) and orb (child of torso): white/grey glow art tinted by the slot colour; no braid visible from the front",
+      "assembled_canvas": [
+        184,
+        528
+      ]
+    },
+    "side": {
+      "dir": "side/",
+      "facing": "right (+x), strict profile",
+      "pose": "mid-stride: near leg forward, near arm back",
+      "part_count": 23,
+      "limb_suffix": "_near/_far; near = anatomical RIGHT (closest to viewer), far = anatomical LEFT",
+      "has_setup_rotation": true,
+      "far_limbs": "darkened (x0.84) copies of the near-limb art, placed with setup_rotation_deg",
+      "extra": "braid > braid_mid > braid_tip (3-bone chain down her back), eyes + orb (tintable glow), beam + flare (light beam and muzzle flare, children of hand_near)",
+      "assembled_canvas": [
+        254,
+        528
+      ]
+    },
+    "back": {
+      "dir": "back/",
+      "facing": "away from viewer",
+      "pose": "neutral A-pose",
+      "part_count": 19,
+      "limb_suffix": "_L/_R = IMAGE side; back L (image-left) = anatomical LEFT",
+      "has_setup_rotation": false,
+      "extra": "braid > braid_mid > braid_tip (3-bone chain over the back); red tribal stripes on the back (canon)",
+      "assembled_canvas": [
+        184,
+        528
+      ]
+    }
+  },
+  "files": {
+    "turnaround": "turnaround.png",
+    "beam_art": "fx/reference/"
+  },
+  "energy_states": {
+    "charged": "blue (setup)",
+    "drained": "red",
+    "continuous_drain": "pink"
+  }
+}
