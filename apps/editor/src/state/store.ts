@@ -97,7 +97,9 @@ export const useEditor = create<EditorState>()((set, get) => ({
 
   commit(recipe, status) {
     const s = get();
-    const next = produce(s.doc, recipe);
+    const next = produce(s.doc, (d) => {
+      recipe(d);
+    });
     if (next === s.doc) return;
     set({
       doc: next,
@@ -115,7 +117,9 @@ export const useEditor = create<EditorState>()((set, get) => ({
 
   live(recipe) {
     const s = get();
-    const next = produce(s.doc, recipe);
+    const next = produce(s.doc, (d) => {
+      recipe(d);
+    });
     if (next !== s.doc) set({ doc: next });
   },
 

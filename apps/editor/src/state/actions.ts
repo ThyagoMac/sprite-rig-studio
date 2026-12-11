@@ -114,7 +114,9 @@ export function createAnimation(): void {
   const name = prompt("Animation name:", "new_animation")?.trim();
   if (!name) return;
   let n = "";
-  s.commit((d) => (n = addAnimation(d, s.view, name, 1)), `Created animation`);
+  s.commit((d) => {
+    n = addAnimation(d, s.view, name, 1);
+  }, `Created animation`);
   s.set({ anim: n, mode: "animate", time: 0 });
 }
 
@@ -124,7 +126,9 @@ export function renameCurrentAnimation(): void {
   const name = prompt("Rename animation:", s.anim)?.trim();
   if (!name || name === s.anim) return;
   let n = "";
-  s.commit((d) => (n = renameAnimation(d, s.view, s.anim!, name)), "Renamed animation");
+  s.commit((d) => {
+    n = renameAnimation(d, s.view, s.anim!, name);
+  }, "Renamed animation");
   s.set({ anim: n });
 }
 
@@ -132,7 +136,9 @@ export function duplicateCurrentAnimation(): void {
   const s = editor();
   if (!s.anim) return;
   let n = "";
-  s.commit((d) => (n = duplicateAnimation(d, s.view, s.anim!)), "Duplicated animation");
+  s.commit((d) => {
+    n = duplicateAnimation(d, s.view, s.anim!);
+  }, "Duplicated animation");
   s.set({ anim: n });
 }
 
