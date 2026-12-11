@@ -10,7 +10,7 @@
     "build": "pnpm -r run build",
     "test": "vitest run",
     "typecheck": "pnpm -r run typecheck",
-    "sample": "tsx scripts/build-sample.ts && tsx packages/rig-cli/src/cli.ts apply apps/demo-game/public/justice/character.rig.json examples/scripts/spin-kick.ts && tsx packages/rig-cli/src/cli.ts apply apps/demo-game/public/justice/character.rig.json examples/scripts/side-catalog.ts && tsx packages/rig-cli/src/cli.ts apply apps/editor/public/samples/justice.srproj.json examples/scripts/spin-kick.ts && tsx packages/rig-cli/src/cli.ts apply apps/editor/public/samples/justice.srproj.json examples/scripts/side-catalog.ts",
+    "sample": "tsx scripts/build-sample.ts && tsx scripts/apply-examples.ts",
     "rig": "tsx packages/rig-cli/src/cli.ts"
   },
   "devDependencies": {

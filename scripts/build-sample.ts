@@ -1,9 +1,9 @@
 /**
- * Builds the Justice sample from samples-src/justice:
- *  - apps/editor/public/samples/justice.srproj.json   (editor project, images embedded)
- *  - apps/demo-game/public/justice/{character.rig.json, atlas.json, atlas.png}  (export bundle)
+ * Builds the sample characters from samples-src/<id> (Justice and Thrust Girl):
+ *  - apps/editor/public/samples/<id>.srproj.json   (editor project, images embedded)
+ *  - apps/demo-game/public/<id>/{character.rig.json, atlas.json, atlas.png}  (export bundle)
  *
- * Run: pnpm sample
+ * Run: pnpm sample   (also re-applies the example scripts, see scripts/apply-examples.ts)
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -17,95 +17,40 @@ import {
   rigFromPartsJson,
   serializeExport,
   usedRegionNames,
-  type AnimationData,
   type CharacterData,
-  type CurveData,
   type EditorProjectFile,
   type PartsJson,
   type RigViewData,
 } from "../packages/rig-core/src/core";
+import { AnimBuilder, E, FPS } from "./sample-anim";
+import { thrustAnimations } from "./thrust-animations";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SRC = join(ROOT, "samples-src/justice");
-const FPS = 30;
 const VIEWS = ["front", "side", "back"] as const;
+type Images = Record<string, { png: PNG; buf: Buffer }>;
 
 // ---------- load parts ----------
-const images: Record<string, { png: PNG; buf: Buffer }> = {};
-const views: Record<string, RigViewData> = {};
-for (const v of VIEWS) {
-  const parts = JSON.parse(readFileSync(join(SRC, v, "parts.json"), "utf8")) as PartsJson;
-  const sizes: Record<string, { width: number; height: number }> = {};
-  for (const f of readdirSync(join(SRC, v, "parts"))) {
-    if (!f.endsWith(".png")) continue;
-    const buf = readFileSync(join(SRC, v, "parts", f));
-    const png = PNG.sync.read(buf);
-    const name = f.replace(/\.png$/, "");
-    images[`${v}/${name}`] = { png, buf };
-    sizes[name] = { width: png.width, height: png.height };
+function loadViews(id: string): { views: Record<string, RigViewData>; images: Images } {
+  const src = join(ROOT, "samples-src", id);
+  const images: Images = {};
+  const views: Record<string, RigViewData> = {};
+  for (const v of VIEWS) {
+    const parts = JSON.parse(readFileSync(join(src, v, "parts.json"), "utf8")) as PartsJson;
+    const sizes: Record<string, { width: number; height: number }> = {};
+    for (const f of readdirSync(join(src, v, "parts"))) {
+      if (!f.endsWith(".png")) continue;
+      const buf = readFileSync(join(src, v, "parts", f));
+      const png = PNG.sync.read(buf);
+      const name = f.replace(/\.png$/, "");
+      images[`${v}/${name}`] = { png, buf };
+      sizes[name] = { width: png.width, height: png.height };
+    }
+    views[v] = rigFromPartsJson(parts, { pathPrefix: v, imageSizes: sizes });
   }
-  views[v] = rigFromPartsJson(parts, { pathPrefix: v, imageSizes: sizes });
+  return { views, images };
 }
 
-// ---------- animation helpers ----------
-const f = (frame: number) => Math.round((frame / FPS) * 10000) / 10000;
-
-class AnimBuilder {
-  anim: AnimationData;
-  constructor(
-    private view: RigViewData,
-    duration: number,
-  ) {
-    this.anim = { duration, bones: {}, slots: {}, events: [] };
-  }
-  private setupRot(bone: string) {
-    const b = this.view.skeleton.bones.find((x) => x.name === bone);
-    if (!b) throw new Error(`no bone ${bone}`);
-    return b.rotation;
-  }
-  /** Rotation keys as deltas from the setup pose. */
-  rot(bone: string, keys: [number, number, CurveData?][]) {
-    this.setupRot(bone);
-    const tl = (this.anim.bones![bone] ??= {});
-    tl.rotate = keys.map(([fr, value, curve]) => ({ time: f(fr), value: round(value), ...(curve ? { curve } : {}) }));
-    return this;
-  }
-  /** Rotation keys as absolute LOCAL rotations (converted to deltas). */
-  rotLocal(bone: string, keys: [number, number, CurveData?][]) {
-    const s = this.setupRot(bone);
-    return this.rot(bone, keys.map(([fr, v, c]) => [fr, v - s, c] as [number, number, CurveData?]));
-  }
-  move(bone: string, keys: [number, number, number, CurveData?][]) {
-    this.setupRot(bone);
-    const tl = (this.anim.bones![bone] ??= {});
-    tl.translate = keys.map(([fr, x, y, curve]) => ({ time: f(fr), x: round(x), y: round(y), ...(curve ? { curve } : {}) }));
-    return this;
-  }
-  scale(bone: string, keys: [number, number, number, CurveData?][]) {
-    this.setupRot(bone);
-    const tl = (this.anim.bones![bone] ??= {});
-    tl.scale = keys.map(([fr, x, y, curve]) => ({ time: f(fr), x: round(x), y: round(y), ...(curve ? { curve } : {}) }));
-    return this;
-  }
-  color(slot: string, keys: [number, string, CurveData?][]) {
-    const tl = (this.anim.slots![slot] ??= {});
-    tl.color = keys.map(([fr, color, curve]) => ({ time: f(fr), color, ...(curve ? { curve } : {}) }));
-    return this;
-  }
-  event(frame: number, name: string) {
-    this.anim.events!.push({ time: f(frame), name });
-    this.anim.events!.sort((a, b) => a.time - b.time);
-    return this;
-  }
-  done(): AnimationData {
-    if (!Object.keys(this.anim.slots!).length) delete this.anim.slots;
-    if (!this.anim.events!.length) delete this.anim.events;
-    return this.anim;
-  }
-}
-const round = (n: number) => Math.round(n * 100) / 100;
-const E: CurveData = "easeInOut";
-
+// ---------- JUSTICE animations ----------
 // ---------- FRONT / BACK ----------
 function idleFrontBack(view: RigViewData, mirror: 1 | -1) {
   // 2 s breathing loop: chest expands, shoulders lift, arms sway outwards.
@@ -235,45 +180,60 @@ function jumpSide(view: RigViewData) {
     .done();
 }
 
-views.front!.animations = { idle: idleFrontBack(views.front!, 1), jump: jumpFront(views.front!), hurt: hurtFront(views.front!) };
-views.side!.animations = { idle: idleSide(views.side!), walk: walkSide(views.side!), punch: punchSide(views.side!), jump: jumpSide(views.side!) };
-views.back!.animations = { idle: idleFrontBack(views.back!, 1) };
-
-const character: CharacterData = parseCharacter({
-  formatVersion: FORMAT_VERSION,
-  name: "Justice",
-  fps: FPS,
-  atlas: "atlas.json",
-  defaultView: "side",
-  views,
-});
-
-// ---------- editor project ----------
-const project: EditorProjectFile = {
-  kind: "sprite-rig-studio-project",
-  formatVersion: 1,
-  character,
-  images: Object.fromEntries(Object.entries(images).map(([k, v]) => [k, "data:image/png;base64," + v.buf.toString("base64")])),
-};
-const editorOut = join(ROOT, "apps/editor/public/samples");
-mkdirSync(editorOut, { recursive: true });
-writeFileSync(join(editorOut, "justice.srproj.json"), JSON.stringify(project));
-
-// ---------- export bundle (atlas) ----------
-const names = usedRegionNames(character);
-const pack = packAtlas(names.map((n) => ({ name: n, w: images[n]!.png.width, h: images[n]!.png.height })));
-const atlasPng = new PNG({ width: pack.width, height: pack.height });
-atlasPng.data.fill(0);
-for (const n of names) {
-  const r = pack.regions[n]!;
-  PNG.bitblt(images[n]!.png, atlasPng, 0, 0, r.w, r.h, r.x, r.y);
+function justiceAnimations(views: Record<string, RigViewData>) {
+  views.front!.animations = { idle: idleFrontBack(views.front!, 1), jump: jumpFront(views.front!), hurt: hurtFront(views.front!) };
+  views.side!.animations = { idle: idleSide(views.side!), walk: walkSide(views.side!), punch: punchSide(views.side!), jump: jumpSide(views.side!) };
+  views.back!.animations = { idle: idleFrontBack(views.back!, 1) };
 }
-const atlas = makeAtlasData(pack);
-const files = serializeExport(character, atlas);
-const gameOut = join(ROOT, "apps/demo-game/public/justice");
-mkdirSync(gameOut, { recursive: true });
-for (const [name, text] of Object.entries(files)) writeFileSync(join(gameOut, name), text);
-writeFileSync(join(gameOut, "atlas.png"), PNG.sync.write(atlasPng));
 
-console.log(`Justice sample: ${Object.keys(views).length} views, ${names.length} regions, atlas ${pack.width}x${pack.height}`);
-for (const [v, d] of Object.entries(views)) console.log(`  ${v}: ${d.skeleton.bones.length} bones, animations: ${Object.keys(d.animations).join(", ")}`);
+// ---------- output ----------
+function writeSample(id: string, name: string, views: Record<string, RigViewData>, images: Images) {
+  const character: CharacterData = parseCharacter({
+    formatVersion: FORMAT_VERSION,
+    name,
+    fps: FPS,
+    atlas: "atlas.json",
+    defaultView: "side",
+    views,
+  });
+
+  // editor project
+  const project: EditorProjectFile = {
+    kind: "sprite-rig-studio-project",
+    formatVersion: 1,
+    character,
+    images: Object.fromEntries(Object.entries(images).map(([k, v]) => [k, "data:image/png;base64," + v.buf.toString("base64")])),
+  };
+  const editorOut = join(ROOT, "apps/editor/public/samples");
+  mkdirSync(editorOut, { recursive: true });
+  writeFileSync(join(editorOut, `${id}.srproj.json`), JSON.stringify(project));
+
+  // export bundle (atlas)
+  const names = usedRegionNames(character);
+  const pack = packAtlas(names.map((n) => ({ name: n, w: images[n]!.png.width, h: images[n]!.png.height })));
+  const atlasPng = new PNG({ width: pack.width, height: pack.height });
+  atlasPng.data.fill(0);
+  for (const n of names) {
+    const r = pack.regions[n]!;
+    PNG.bitblt(images[n]!.png, atlasPng, 0, 0, r.w, r.h, r.x, r.y);
+  }
+  const atlas = makeAtlasData(pack);
+  const files = serializeExport(character, atlas);
+  const gameOut = join(ROOT, "apps/demo-game/public", id);
+  mkdirSync(gameOut, { recursive: true });
+  for (const [file, text] of Object.entries(files)) writeFileSync(join(gameOut, file), text);
+  writeFileSync(join(gameOut, "atlas.png"), PNG.sync.write(atlasPng));
+
+  console.log(`${name} sample: ${Object.keys(views).length} views, ${names.length} regions, atlas ${pack.width}x${pack.height}`);
+  for (const [v, d] of Object.entries(views)) console.log(`  ${v}: ${d.skeleton.bones.length} bones, animations: ${Object.keys(d.animations).join(", ")}`);
+}
+
+const SAMPLES: { id: string; name: string; animate: (views: Record<string, RigViewData>) => void }[] = [
+  { id: "justice", name: "Justice", animate: justiceAnimations },
+  { id: "thrust", name: "Thrust Girl", animate: thrustAnimations },
+];
+for (const sample of SAMPLES) {
+  const { views, images } = loadViews(sample.id);
+  sample.animate(views);
+  writeSample(sample.id, sample.name, views, images);
+}
