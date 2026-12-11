@@ -8,9 +8,11 @@ editor e o personagem no jogo, então o que você vê no editor é o que roda no
 packages/rig-core   formato (tipos + validação), matemática de ossos, interpolação, renderer PixiJS, loader
 packages/rig-cli    CLI para IA/CI: info, validate, render (GIF/folha de contato), apply (scripts)
 apps/editor         editor (Vite + React + zustand). O viewport usa rig-core + PixiJS direto, fora do React
-apps/demo-game      "jogo" de exemplo (Vite + TS puro, sem React) que carrega a Justice exportada
+apps/demo-game      "jogo" de exemplo (Vite + TS puro, sem React) que carrega a Justice e a Thrust Girl exportadas
 samples-src/justice partes PNG + parts.json da Justice (frente, lado, costas), fonte do exemplo
-scripts/build-sample.ts  gera o projeto de exemplo e o export da Justice (pnpm sample)
+samples-src/thrust  partes PNG + parts.json da Thrust Girl (frente, lado, costas, com cabelo e faixa soltos)
+scripts/build-sample.ts  gera o projeto e o export de cada personagem de exemplo (pnpm sample)
+scripts/apply-examples.ts  reaplica os scripts de examples/scripts/ nos exemplos gerados (segunda etapa do pnpm sample)
 docs/FORMAT.md      especificação do formato (em inglês)
 docs/CLI.md         guia da CLI para agentes de IA (em inglês); AGENTS.md aponta para ele
 docs/ANIMATION_GUIDE.md  regras de animação para IA/animadores (em inglês)
@@ -27,12 +29,16 @@ pnpm dev          # editor em http://localhost:5173 (abre já com a Justice)
 pnpm dev:game     # demo do jogo em http://localhost:5174
 pnpm test         # testes (vitest) das regras críticas
 pnpm build        # typecheck + build de produção de tudo
-pnpm sample       # regenera o exemplo da Justice a partir de samples-src/ (e reaplica examples/scripts/spin-kick.ts)
+pnpm sample       # regenera os exemplos (Justice e Thrust Girl) a partir de samples-src/ e reaplica examples/scripts/
 pnpm rig <comando>  # CLI (veja "Usando com IA / linha de comando")
 ```
 
 Na primeira vez o editor carrega o exemplo da Justice. Depois disso ele restaura o autosave do navegador
-(localStorage). Para forçar o exemplo use `http://localhost:5173/?sample` ou o botão **Sample**.
+(localStorage). Para forçar um exemplo use `http://localhost:5173/?sample` (Justice), `http://localhost:5173/?sample=thrust`
+(Thrust Girl) ou o seletor **Sample...** na barra de ferramentas.
+
+No demo do jogo, `1` / `2` (ou os botões `hero`) trocam entre Justice e Thrust Girl; `?character=thrust` abre já com ela.
+Os controles são os mesmos: setas andam, Espaço pula, J soca, K chute giratório, H dano (frente).
 
 ## Fluxo de trabalho
 
@@ -163,7 +169,7 @@ export default ((rig) => {
 }) satisfies RigScript;
 ```
 
-* Exemplo completo: `examples/scripts/spin-kick.ts` (chute giratório de 0,8 s com evento `hit`). O catálogo side que o export não trazia está em `examples/scripts/side-catalog.ts`. `pnpm sample` aplica os dois na Justice.
+* Exemplo completo: `examples/scripts/spin-kick.ts` (chute giratório de 0,8 s com evento `hit`). O catálogo side que o export não trazia está em `examples/scripts/side-catalog.ts`. `pnpm sample` aplica os dois na Justice e na Thrust Girl; na Thrust ele aplica também `examples/scripts/secondary-motion.ts` (cabelo e faixa com atraso/inércia nas animações que não têm chaves próprias para eles) e `examples/scripts/events-after-first-frame.ts`.
 * Fluxo recomendado para IA: `info` → escrever o script → `apply` → `render` → olhar a folha de contato → corrigir os números → repetir.
 * Depois abra o resultado no editor (**Open** no zip/projeto) para ajustes manuais; o formato é o mesmo.
 
@@ -175,6 +181,23 @@ export default ((rig) => {
 
 O projeto do editor está em `apps/editor/public/samples/justice.srproj.json` e o export usado pelo demo em
 `apps/demo-game/public/justice/`.
+
+## O que tem no exemplo da Thrust Girl
+
+Heroína novata adulta: cabelo castanho longo, máscara dominó branca, collant branco de manga longa, emblema de anel
+vermelho com centro dourado (só na frente), meia-calça branca, cinto dourado largo com faixa no quadril **esquerdo**
+dela, luvas e botas brancas. Mesmas convenções de nomes da Justice (`_L` da frente = direita dela, `_L` de costas =
+esquerda dela, `_near` no lado = direita dela). Diferenças no rig: ossos extras `hair` (filho de `head`) e `sash`
+(filho de `pelvis`) nas três views.
+
+* `front`: `idle` (1,6 s, quique duplo mais enérgico, cabelo e faixa atrasados), `jump` (cabelo e faixa flutuam), `hurt` (piscar vermelho, evento no frame 1)
+* `side`: `idle` (base de luta saltitante), `walk` (`footstep` nos frames 1 e 13, cabelo e faixa balançando), `punch` (`hit`, chicote do cabelo), `jump` (`takeoff`, `land`), `spin_kick` e todo o catálogo side da Justice (`run`, `fly_idle`, `fly_move`, `kick`, `cast`, `hurt`, `ko`, `down_idle`, `crawl`, `all_fours`, `grab_struggle`, `drag`, `captive_idle`), com cabelo e faixa procedurais
+* `back`: `idle`
+* Todos os eventos ficam a pelo menos 1 frame depois de 0 s.
+
+Fonte: `samples-src/thrust/` (o conjunto completo com referências e ferramentas de recorte fica fora do repositório).
+Animações base: `scripts/thrust-animations.ts`. Projeto do editor: `apps/editor/public/samples/thrust.srproj.json`;
+export do demo: `apps/demo-game/public/thrust/`.
 
 ## Limitações conhecidas (MVP)
 

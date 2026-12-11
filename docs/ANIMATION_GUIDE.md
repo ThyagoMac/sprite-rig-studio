@@ -12,9 +12,9 @@ Rule of thumb: **never call an animation done without looking at a rendered cont
 * A character has **one full rig per view** (`front`, `side`, `back`). Animations belong to a view
   (`views.side.animations.walk`); the same name may exist in several views with different keys.
 * **Skins** are costume/variation swaps **inside one view** (same skeleton, other images). Never use a skin for a view.
-* Check the real names before writing a script: `pnpm rig info <path>`. The Justice sample: 30 fps, default view `side`.
+* Check the real names before writing a script: `pnpm rig info <path>`. Both samples (Justice, Thrust Girl): 30 fps, default view `side`.
 
-### Limb suffixes (Justice)
+### Limb suffixes (Justice and Thrust Girl)
 
 | view | suffix | meaning |
 |---|---|---|
@@ -51,6 +51,42 @@ root                             root                              root
     └ shin_R        -0.8               └ foot_near    15.6               └ foot_R      6.1
       └ foot_R       6.1
 ```
+
+### Bone trees of the Thrust Girl sample
+
+Same limb names and suffix rules as Justice, plus two hanging bones in **every** view: `hair` (child of `head`, pivot at
+the crown/back of the head) and `sash` (child of `pelvis`, pivot at the belt knot on **her left** hip: image right in
+`front`, image left in `back`, behind the legs in `side`). Setup local rotations:
+
+```
+FRONT / BACK (19 bones)           SIDE (19 bones, default view)
+root                              root
+└ pelvis                          └ pelvis
+  ├ torso                           ├ torso
+  │ ├ upper_arm_L   11.7            │ ├ upper_arm_far  -30
+  │ │ └ forearm_L    0.7            │ │ └ forearm_far   -7.2
+  │ │   └ hand_L   -13.1            │ │   └ hand_far     7.8
+  │ ├ upper_arm_R  -11.7            │ ├ neck
+  │ │ └ forearm_R   -0.7            │ │ └ head
+  │ │   └ hand_R    13.1            │ │   └ hair
+  │ └ neck                          │ └ upper_arm_near  16.7
+  │   └ head                        │   └ forearm_near  -6.4
+  │     └ hair                      │     └ hand_near   -6.6
+  ├ thigh_L          6.2            ├ sash
+  │ └ shin_L        -0.1            ├ thigh_far        23
+  │   └ foot_L      -6.1            │ └ shin_far        -2.9
+  ├ thigh_R         -6.2            │   └ foot_far      -1.7
+  │ └ shin_R         0.1            └ thigh_near      -19.6
+  │   └ foot_R       6.1              └ shin_near        4
+  └ sash                                └ foot_near     15.6
+```
+
+* `hair` and `sash` are **secondary motion only**: small rotations (hair ±10°, sash ±18°) that lag the body by
+  2–4 frames and swing opposite to sudden moves. Keep both looping seamlessly in loops.
+* Clips without hair/sash keys get them from `examples/scripts/secondary-motion.ts` (parent rotation delayed by
+  ~0.1 s, partly pulled back to vertical, plus a push from the pivot's sideways acceleration). Hand keys always win:
+  key `hair`/`sash` yourself and the script leaves that clip alone.
+* Because the bone names are shared, Justice scripts (`spin-kick.ts`, `side-catalog.ts`) run unchanged on Thrust Girl.
 
 * Side and back limbs have **non-zero setup rotations**: the setup pose is a mid-stride / A-pose, not "straight".
   Use `{ absolute: true }` in `pose()/poses()` to think in absolute local angles ("thigh at −90° = pointing forward").
@@ -211,19 +247,21 @@ Rules of thumb:
 
 ### Where edits live
 
-* Sample animations are **generated**: `scripts/build-sample.ts` builds the Justice sample from `samples-src/justice`,
-  then `pnpm sample` re-applies `examples/scripts/spin-kick.ts` to both
-  `apps/demo-game/public/justice/character.rig.json` and `apps/editor/public/samples/justice.srproj.json`.
+* Sample animations are **generated**: `scripts/build-sample.ts` builds every sample (`samples-src/<id>` →
+  `apps/demo-game/public/<id>/` + `apps/editor/public/samples/<id>.srproj.json`; base clips in `build-sample.ts`
+  for Justice and `scripts/thrust-animations.ts` for Thrust Girl), then `scripts/apply-examples.ts` re-applies the
+  example scripts: `spin-kick.ts` + `side-catalog.ts` to both, and on Thrust Girl also `secondary-motion.ts` and
+  `events-after-first-frame.ts`.
 * **Never hand-edit `apps/*/public/**`**: `pnpm sample` overwrites them. Put new/fixed animations in a script in
-  `examples/scripts/` (use `{ overwrite: true }` so it is idempotent) and add it to the `sample` command in
-  `package.json`, or edit `scripts/build-sample.ts` for the base animations.
+  `examples/scripts/` (use `{ overwrite: true }` so it is idempotent) and add it to `scripts/apply-examples.ts`,
+  or edit `scripts/build-sample.ts` / `scripts/thrust-animations.ts` for the base animations.
 * Workflow: write script → `pnpm rig apply <copy> script.ts --dry-run` → apply → render → review → `pnpm sample`
   → `pnpm rig validate` → `pnpm test` → `pnpm build`.
 
 ### How the game consumes it
 
 * Export bundle (editor `Ctrl+E`, or `apply --out x.zip`): `character.rig.json` + `atlas.json` + `atlas.png`.
-  The demo game reads `apps/demo-game/public/justice/`.
+  The demo game reads `apps/demo-game/public/justice/` and `apps/demo-game/public/thrust/` (keys 1/2 switch).
 * Runtime (`rig-core`, PixiJS):
 
 ```ts

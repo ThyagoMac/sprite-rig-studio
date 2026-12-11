@@ -137,12 +137,16 @@ Raw data is always available (`rig.data`, `rig.character`); the file is validate
 ### Worked example
 
 `examples/scripts/spin-kick.ts` builds a 0.8 s side-view `spin_kick` (stance → wind-up → body turn → extended kick with a `hit`
-event at 0.4 s → follow-through → landing). `pnpm sample` applies it to the Justice sample files.
+event at 0.4 s → follow-through → landing). `pnpm sample` applies it to the Justice and Thrust Girl sample files.
 
 ```bash
 pnpm rig apply apps/demo-game/public/justice/character.rig.json examples/scripts/spin-kick.ts
 pnpm rig render apps/demo-game/public/justice/character.rig.json spin_kick --view side --scale 0.5 --fps 15 --onion
+pnpm rig render apps/demo-game/public/thrust/character.rig.json spin_kick --view side --scale 0.5 --fps 15
 ```
+
+`examples/scripts/secondary-motion.ts` is a generic example of procedural keys: it samples `boneWorld()` of a parent
+bone over time and writes lagged `rotate` keys on hanging bones (`hair`, `sash`) every 2 frames.
 
 ## Troubleshooting
 
