@@ -1,5 +1,5 @@
 /**
- * Builds the sample characters from samples-src/<id> (Justice, Thrust Girl, She-Wolf and Viúva Ametista):
+ * Builds the sample characters from samples-src/<id> (Justice, Thrust Girl, She-Wolf, Viúva Ametista and UltraPrincess):
  *  - apps/editor/public/samples/<id>.srproj.json   (editor project, images embedded)
  *  - apps/demo-game/public/<id>/{character.rig.json, atlas.json, atlas.png}  (export bundle)
  *
@@ -26,6 +26,7 @@ import { AnimBuilder, E, FPS } from "./sample-anim";
 import { thrustAnimations } from "./thrust-animations";
 import { shewolfAnimations } from "./shewolf-animations";
 import { widowAnimations } from "./widow-animations";
+import { princessAnimations } from "./princess-animations";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const VIEWS = ["front", "side", "back"] as const;
@@ -235,6 +236,7 @@ const SAMPLES: { id: string; name: string; animate: (views: Record<string, RigVi
   { id: "thrust", name: "Thrust Girl", animate: thrustAnimations },
   { id: "shewolf", name: "She-Wolf", animate: shewolfAnimations },
   { id: "widow", name: "Viúva Ametista", animate: widowAnimations },
+  { id: "princess", name: "UltraPrincess", animate: princessAnimations },
 ];
 for (const sample of SAMPLES) {
   const { views, images } = loadViews(sample.id);

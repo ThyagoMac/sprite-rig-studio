@@ -15,6 +15,7 @@ const CHARACTERS = [
   { id: "thrust", name: "Thrust Girl", key: "2" },
   { id: "shewolf", name: "She-Wolf", key: "3" },
   { id: "widow", name: "Viúva Ametista", key: "4" },
+  { id: "princess", name: "UltraPrincess", key: "5" },
 ] as const;
 type CharacterId = (typeof CHARACTERS)[number]["id"];
 const loaded = await Promise.all(CHARACTERS.map((c) => loadCharacter(`./${c.id}/character.rig.json`)));

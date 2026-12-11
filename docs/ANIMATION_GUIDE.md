@@ -12,7 +12,7 @@ Rule of thumb: **never call an animation done without looking at a rendered cont
 * A character has **one full rig per view** (`front`, `side`, `back`). Animations belong to a view
   (`views.side.animations.walk`); the same name may exist in several views with different keys.
 * **Skins** are costume/variation swaps **inside one view** (same skeleton, other images). Never use a skin for a view.
-* Check the real names before writing a script: `pnpm rig info <path>`. All samples (Justice, Thrust Girl, She-Wolf, Viúva Ametista): 30 fps, default view `side`.
+* Check the real names before writing a script: `pnpm rig info <path>`. All samples (Justice, Thrust Girl, She-Wolf, Viúva Ametista, UltraPrincess): 30 fps, default view `side`.
 
 ### Limb suffixes (all samples)
 
@@ -164,6 +164,51 @@ root                              root                                root
   └ thigh_R         -6.9            ├ thigh_far        25.8
     └ shin_R         1              │ └ shin_far        -9
       └ foot_R       5.9            │   └ foot_far      -0.8
+                                    └ thigh_near      -17.4
+                                      └ shin_near        0.2
+                                        └ foot_near     17.2
+```
+
+### Bone trees of the UltraPrincess sample (`princess`)
+
+Same limb names and suffix rules as Justice, no hair/sash/ears/claws. Extra bones:
+
+* `braid` (child of `head`) → `braid_mid` → `braid_tip` (side and back): her single braid, each link drawn under the one above
+  and overlapping it by ~20 px. From the front it hangs out of sight, so the front has no braid. `secondary-motion.ts` handles
+  the chain link by link (a little more lag and gravity per link); hand keys on a link win for that link only.
+* `eyes` (child of `head`) and `orb` (child of `torso`), front and side: **white glow art tinted by the slot colour**. The setup
+  colour is the charged blue `5cd0ff`; key the slot colour for the other energy states: red `ff4848` = weak/drained, pink
+  `ff80d8` = continuous drain (weak but alive). Never key these two with `ffffffff` (that would show the raw white art): a red
+  flash on every slot (`hurt`) keys them separately. `examples/scripts/energy-states.ts` colours the side-catalog clips.
+* `flare` + `beam` (side only, children of `hand_near`, pivot at the flare centre past the fingertips): her light beam. Both
+  slots are **`null` in the setup pose**; key them to `"flare"` / `"beam"` to fire. The beam art runs along the bone (+y) and is
+  short (it must not reach below the feet, because the rig's ground line is the lowest part); scale the `beam` bone ~2.2 on Y for
+  the full ray. The flare is a separate part so it never stretches. Put the `hit` event on the frame where the beam peaks.
+* She **hovers** in her idles (pelvis ~18 units up, toes pointed): clips that blend from/to her idle get a small vertical move.
+
+```
+FRONT (19 bones)                  SIDE (23 bones, default view)       BACK (20 bones)
+root                              root                                root
+└ pelvis                          └ pelvis                            └ pelvis
+  ├ torso                           ├ torso                             ├ torso
+  │ ├ upper_arm_L   10.5            │ ├ upper_arm_far  -27              │ ├ upper_arm_L / _R  ±10.5
+  │ │ └ forearm_L    3.4            │ │ └ forearm_far  -10.6            │ │ └ forearm   ±3.4
+  │ │   └ hand_L   -13.9            │ │   └ hand_far    18.7            │ │   └ hand   ∓13.9
+  │ ├ upper_arm_R  -10.5            │ ├ orb                             │ └ neck
+  │ │ └ forearm_R   -3.4            │ ├ neck                            │   └ head
+  │ │   └ hand_R    13.9            │ │ └ head                          │     └ braid
+  │ ├ orb                           │ │   ├ braid                       │       └ braid_mid
+  │ └ neck                          │ │   │ └ braid_mid                 │         └ braid_tip
+  │   └ head                        │ │   │   └ braid_tip               ├ thigh_L / _R  ±6.9
+  │     └ eyes                      │ │   └ eyes                        │ └ shin  ∓1
+  ├ thigh_L          6.9            │ └ upper_arm_near  11.7            │   └ foot  ∓5.9
+  │ └ shin_L        -1              │   └ forearm_near  -1.6
+  │   └ foot_L      -5.9            │     └ hand_near   -7.4
+  └ thigh_R         -6.9            │       ├ beam      -2.7
+    └ shin_R         1              │       └ flare     -2.7
+      └ foot_R       5.9            ├ thigh_far        25.8
+                                    │ └ shin_far        -9
+                                    │   └ foot_far      -0.8
                                     └ thigh_near      -17.4
                                       └ shin_near        0.2
                                         └ foot_near     17.2
@@ -330,19 +375,19 @@ Rules of thumb:
 
 * Sample animations are **generated**: `scripts/build-sample.ts` builds every sample (`samples-src/<id>` →
   `apps/demo-game/public/<id>/` + `apps/editor/public/samples/<id>.srproj.json`; base clips in `build-sample.ts`
-  for Justice, `scripts/thrust-animations.ts` for Thrust Girl `scripts/shewolf-animations.ts` for She-Wolf and `scripts/widow-animations.ts` for Viúva Ametista), then `scripts/apply-examples.ts` re-applies the
-  example scripts: `spin-kick.ts` + `side-catalog.ts` to all of them, and on Thrust Girl, She-Wolf and Viúva Ametista also `secondary-motion.ts` and
+  for Justice, `scripts/thrust-animations.ts` for Thrust Girl, `scripts/shewolf-animations.ts` for She-Wolf, `scripts/widow-animations.ts` for Viúva Ametista and `scripts/princess-animations.ts` for UltraPrincess), then `scripts/apply-examples.ts` re-applies the
+  example scripts: `spin-kick.ts` + `side-catalog.ts` to all of them, and on Thrust Girl, She-Wolf, Viúva Ametista and UltraPrincess also `secondary-motion.ts` (UltraPrincess also `energy-states.ts`) and
   `events-after-first-frame.ts`.
 * **Never hand-edit `apps/*/public/**`**: `pnpm sample` overwrites them. Put new/fixed animations in a script in
   `examples/scripts/` (use `{ overwrite: true }` so it is idempotent) and add it to `scripts/apply-examples.ts`,
-  or edit `scripts/build-sample.ts` / `scripts/thrust-animations.ts` / `scripts/shewolf-animations.ts` / `scripts/widow-animations.ts` for the base animations.
+  or edit `scripts/build-sample.ts` / `scripts/thrust-animations.ts` / `scripts/shewolf-animations.ts` / `scripts/widow-animations.ts` / `scripts/princess-animations.ts` for the base animations.
 * Workflow: write script → `pnpm rig apply <copy> script.ts --dry-run` → apply → render → review → `pnpm sample`
   → `pnpm rig validate` → `pnpm test` → `pnpm build`.
 
 ### How the game consumes it
 
 * Export bundle (editor `Ctrl+E`, or `apply --out x.zip`): `character.rig.json` + `atlas.json` + `atlas.png`.
-  The demo game reads `apps/demo-game/public/justice/`, `apps/demo-game/public/thrust/`, `apps/demo-game/public/shewolf/` and `apps/demo-game/public/widow/` (keys 1/2/3/4 switch).
+  The demo game reads `apps/demo-game/public/justice/`, `apps/demo-game/public/thrust/`, `apps/demo-game/public/shewolf/`, `apps/demo-game/public/widow/` and `apps/demo-game/public/princess/` (keys 1/2/3/4/5 switch).
 * Runtime (`rig-core`, PixiJS):
 
 ```ts

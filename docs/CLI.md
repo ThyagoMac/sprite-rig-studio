@@ -137,7 +137,7 @@ Raw data is always available (`rig.data`, `rig.character`); the file is validate
 ### Worked example
 
 `examples/scripts/spin-kick.ts` builds a 0.8 s side-view `spin_kick` (stance → wind-up → body turn → extended kick with a `hit`
-event at 0.4 s → follow-through → landing). `pnpm sample` applies it to the Justice, Thrust Girl, She-Wolf and Viúva Ametista sample files.
+event at 0.4 s → follow-through → landing). `pnpm sample` applies it to the Justice, Thrust Girl, She-Wolf, Viúva Ametista and UltraPrincess sample files.
 
 ```bash
 pnpm rig apply apps/demo-game/public/justice/character.rig.json examples/scripts/spin-kick.ts
@@ -146,8 +146,13 @@ pnpm rig render apps/demo-game/public/thrust/character.rig.json spin_kick --view
 ```
 
 `examples/scripts/secondary-motion.ts` is a generic example of procedural keys: it samples `boneWorld()` of a parent
-bone over time and writes lagged `rotate` keys on hanging bones (`hair`, `sash`, and Viúva Ametista's `hair_mid` / `hair_tip` chain,
-link by link) every 2 frames.
+bone over time and writes lagged `rotate` keys on hanging bones (`hair`, `sash`, Viúva Ametista's `hair_mid` / `hair_tip` chain and
+UltraPrincess's `braid` chain, link by link) every 2 frames.
+
+`examples/scripts/energy-states.ts` is an example of **slot colour timelines** (`keySlot(anim, slot, "color", t, "rrggbb")`):
+UltraPrincess's `orb` and `eyes` slots hold white glow art tinted by the slot colour (blue = charged in the setup pose, red =
+drained, pink = continuous drain), and the script colours the side-catalog clips that do not key them yet (`hurt` flashes red,
+`ko` / `down_idle` / ... stay red, `crawl` / `all_fours` pulse pink).
 
 ## Troubleshooting
 

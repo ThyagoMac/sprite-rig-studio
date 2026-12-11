@@ -8,11 +8,12 @@ editor e o personagem no jogo, então o que você vê no editor é o que roda no
 packages/rig-core   formato (tipos + validação), matemática de ossos, interpolação, renderer PixiJS, loader
 packages/rig-cli    CLI para IA/CI: info, validate, render (GIF/folha de contato), apply (scripts)
 apps/editor         editor (Vite + React + zustand). O viewport usa rig-core + PixiJS direto, fora do React
-apps/demo-game      "jogo" de exemplo (Vite + TS puro, sem React) que carrega a Justice, a Thrust Girl, a She-Wolf e a Viúva Ametista exportadas
+apps/demo-game      "jogo" de exemplo (Vite + TS puro, sem React) que carrega a Justice, a Thrust Girl, a She-Wolf, a Viúva Ametista e a UltraPrincess exportadas
 samples-src/justice partes PNG + parts.json da Justice (frente, lado, costas), fonte do exemplo
 samples-src/thrust  partes PNG + parts.json da Thrust Girl (frente, lado, costas, com cabelo e faixa soltos)
 samples-src/shewolf partes PNG + parts.json da She-Wolf (frente, lado, costas, com orelhas e garras soltas)
 samples-src/widow   partes PNG + parts.json da Viúva Ametista (frente, lado, costas, com cadeia de cabelo e lâmina de cristal)
+samples-src/princess partes PNG + parts.json da UltraPrincess (frente, lado, costas, com trança, orbe/olhos tingíveis e raio de luz)
 scripts/build-sample.ts  gera o projeto e o export de cada personagem de exemplo (pnpm sample)
 scripts/apply-examples.ts  reaplica os scripts de examples/scripts/ nos exemplos gerados (segunda etapa do pnpm sample)
 docs/FORMAT.md      especificação do formato (em inglês)
@@ -31,17 +32,18 @@ pnpm dev          # editor em http://localhost:5173 (abre já com a Justice)
 pnpm dev:game     # demo do jogo em http://localhost:5174
 pnpm test         # testes (vitest) das regras críticas
 pnpm build        # typecheck + build de produção de tudo
-pnpm sample       # regenera os exemplos (Justice, Thrust Girl, She-Wolf e Viúva Ametista) a partir de samples-src/ e reaplica examples/scripts/
+pnpm sample       # regenera os exemplos (Justice, Thrust Girl, She-Wolf, Viúva Ametista e UltraPrincess) a partir de samples-src/ e reaplica examples/scripts/
 pnpm rig <comando>  # CLI (veja "Usando com IA / linha de comando")
 ```
 
 Na primeira vez o editor carrega o exemplo da Justice. Depois disso ele restaura o autosave do navegador
 (localStorage). Para forçar um exemplo use `http://localhost:5173/?sample` (Justice), `http://localhost:5173/?sample=thrust`
 (Thrust Girl), `http://localhost:5173/?sample=shewolf` (She-Wolf),
-`http://localhost:5173/?sample=widow` (Viúva Ametista) ou o seletor **Sample...** na barra de ferramentas.
+`http://localhost:5173/?sample=widow` (Viúva Ametista),
+`http://localhost:5173/?sample=princess` (UltraPrincess) ou o seletor **Sample...** na barra de ferramentas.
 
-No demo do jogo, `1` / `2` / `3` / `4` (ou os botões `hero`) trocam entre Justice, Thrust Girl, She-Wolf e Viúva Ametista;
-`?character=thrust`, `?character=shewolf` ou `?character=widow` abre já com ela.
+No demo do jogo, `1` / `2` / `3` / `4` / `5` (ou os botões `hero`) trocam entre Justice, Thrust Girl, She-Wolf, Viúva Ametista e
+UltraPrincess; `?character=thrust`, `?character=shewolf`, `?character=widow` ou `?character=princess` abre já com ela.
 Os controles são os mesmos: setas andam, Espaço pula, J soca, K chute giratório, H dano (frente).
 
 ## Fluxo de trabalho
@@ -261,6 +263,40 @@ no rig:
 Fonte: `samples-src/widow/` (o conjunto completo com referências e ferramentas de recorte fica fora do repositório).
 Animações base: `scripts/widow-animations.ts`. Projeto do editor: `apps/editor/public/samples/widow.srproj.json`;
 export do demo: `apps/demo-game/public/widow/`.
+
+## O que tem no exemplo da UltraPrincess
+
+Personagem do próprio autor, feita seguindo a ficha: deusa da luz alienígena (uma "Luminis"), adulta, régia e orgulhosa. Pele
+PRATEADA contínua com brilho cromado no corpo inteiro (desenhada como uma superfície cromada lisa, sem detalhes anatômicos, não
+explícita), cabelo PRETO curto penteado para trás com UMA trança descendo pelas costas (sem coque), listras tribais VERMELHAS em V
+nos ombros e no peito, marcas nos quadris e coxas e listras vermelhas também nas costas, ORBE de cristal redondo no peito (o
+medidor de energia dela), luvas longas VERMELHAS e botas VERMELHAS acima do joelho. Sem capa, sem máscara. Os olhos brilham na
+mesma cor do orbe. Mesmas convenções de nomes da Justice. Diferenças no rig:
+
+* Trança em cadeia: `braid` (filho de `head`) → `braid_mid` → `braid_tip` no lado e nas costas; de frente a trança fica escondida
+  atrás dela.
+* `eyes` (filho de `head`) e `orb` (filho de `torso`), na frente e no lado: arte branca/cinza do brilho, tingida pela **cor do
+  slot**. Estados de energia: AZUL = carregada (cor do setup), VERMELHO = fraca/drenada, ROSA = drenagem contínua (fraca, mas
+  viva). É só uma timeline de cor no slot: `keySlot(anim, "orb", "color", t, "ff4848")`.
+* `flare` + `beam` (só no lado, filhos de `hand_near`): o clarão e o raio de luz disparados do punho. Ficam **escondidos** na pose
+  de setup; o raio cresce esticando o osso no comprimento (escala Y ~2,2), o clarão é uma parte separada para não deformar.
+* Personalidade altiva e superior: ereta, queixo erguido, esforço mínimo; nos idles ela **flutua** um pouco acima do chão.
+
+* `front`: `idle` (2,4 s, flutuando, pernas juntas e pontas dos pés esticadas), `jump` (salto levitando, braços abrindo),
+  `hurt` (recuo curto, piscar vermelho, orbe e olhos caem para VERMELHO e voltam ao azul, evento no frame 1), `drained_idle`
+  (drenagem contínua: no chão, ombros caídos, orbe e olhos ROSA pulsando)
+* `side`: `idle` (flutuando, inclinada para trás, queixo erguido), `walk` (andar lento e imponente, `footstep` nos frames 1 e 15),
+  `punch` (golpe assinatura: o punho recua e o orbe brilha, estocada reta e o raio sai do punho no frame 6, pico do raio com `hit`
+  no frame 8, some no frame 14; 0,6 s), `jump` (`takeoff`, `land`), `drained_idle`, `spin_kick` e todo o catálogo side da
+  Justice, com a trança procedural
+* `back`: `idle` (flutuando), `drained_idle`
+* `examples/scripts/energy-states.ts` pinta o orbe/olhos nos clipes do catálogo side: `hurt` pisca vermelho, `ko`, `down_idle`,
+  `captive_idle`, `grab_struggle` e `drag` ficam vermelhos (drenada), `crawl` e `all_fours` ficam rosa (drenagem contínua).
+* Todos os eventos ficam a pelo menos 1 frame depois de 0 s.
+
+Fonte: `samples-src/princess/` (o conjunto completo com referências e ferramentas de recorte fica fora do repositório).
+Animações base: `scripts/princess-animations.ts`. Projeto do editor: `apps/editor/public/samples/princess.srproj.json`;
+export do demo: `apps/demo-game/public/princess/`.
 
 ## Limitações conhecidas (MVP)
 

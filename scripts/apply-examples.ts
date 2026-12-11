@@ -9,6 +9,7 @@ const TARGETS: Record<string, string[]> = {
   thrust: ["apps/demo-game/public/thrust/character.rig.json", "apps/editor/public/samples/thrust.srproj.json"],
   shewolf: ["apps/demo-game/public/shewolf/character.rig.json", "apps/editor/public/samples/shewolf.srproj.json"],
   widow: ["apps/demo-game/public/widow/character.rig.json", "apps/editor/public/samples/widow.srproj.json"],
+  princess: ["apps/demo-game/public/princess/character.rig.json", "apps/editor/public/samples/princess.srproj.json"],
 };
 const SCRIPTS: Record<string, string[]> = {
   justice: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts"],
@@ -19,6 +20,14 @@ const SCRIPTS: Record<string, string[]> = {
   shewolf: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts", "examples/scripts/secondary-motion.ts", "examples/scripts/events-after-first-frame.ts"],
   // Same again; secondary-motion.ts drives her hair chain (hair -> hair_mid -> hair_tip) in every clip.
   widow: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts", "examples/scripts/secondary-motion.ts", "examples/scripts/events-after-first-frame.ts"],
+  // Same again, plus energy-states.ts: orb/eye colours (red = drained, pink = continuous drain) for the side-catalog clips.
+  princess: [
+    "examples/scripts/spin-kick.ts",
+    "examples/scripts/side-catalog.ts",
+    "examples/scripts/secondary-motion.ts",
+    "examples/scripts/energy-states.ts",
+    "examples/scripts/events-after-first-frame.ts",
+  ],
 };
 
 let failed = 0;

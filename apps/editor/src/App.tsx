@@ -19,7 +19,7 @@ export function App() {
 
   useEffect(() => installShortcuts(), []);
 
-  // Startup: ?sample (or ?sample=thrust / ?sample=shewolf / ?sample=widow) forces a sample, otherwise autosave, otherwise the Justice sample.
+  // Startup: ?sample (or ?sample=thrust / ?sample=shewolf / ?sample=widow / ?sample=princess) forces a sample, otherwise autosave, otherwise the Justice sample.
   useEffect(() => {
     void (async () => {
       const params = new URLSearchParams(location.search);
