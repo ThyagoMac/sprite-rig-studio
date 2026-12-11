@@ -1,0 +1,66 @@
+{
+  "character": "Thrust Girl",
+  "scale": {
+    "assembled_height_px": 512,
+    "ingame_height_px": 256,
+    "parts": "2x of in-game",
+    "parts_hires": "~2.1x of parts (source resolution)"
+  },
+  "rotation_convention": "degrees, + = clockwise on screen (y down)",
+  "views": {
+    "front": {
+      "dir": "front/",
+      "facing": "viewer",
+      "pose": "neutral A-pose",
+      "part_count": 18,
+      "limb_suffix": "_L/_R = IMAGE side; front L (image-left) = anatomical RIGHT",
+      "has_setup_rotation": false,
+      "extra": "hair (hanging locks, child of head), sash (her left hip = image right, child of pelvis)",
+      "assembled_canvas": [
+        184,
+        528
+      ]
+    },
+    "side": {
+      "dir": "side/",
+      "facing": "right (+x), strict profile",
+      "pose": "mid-stride: near leg forward, near arm back",
+      "part_count": 18,
+      "limb_suffix": "_near/_far; near = anatomical RIGHT (closest to viewer), far = anatomical LEFT",
+      "has_setup_rotation": true,
+      "far_limbs": "darkened (x0.84) copies of the near-limb art, placed with setup_rotation_deg",
+      "extra": "hair (down her back), sash (far hip, behind the far leg at rest)",
+      "assembled_canvas": [
+        254,
+        528
+      ]
+    },
+    "back": {
+      "dir": "back/",
+      "facing": "away from viewer",
+      "pose": "neutral A-pose (same joint positions as front)",
+      "part_count": 18,
+      "limb_suffix": "_L/_R = IMAGE side (same rule as front); back L (image-left) = anatomical LEFT",
+      "has_setup_rotation": true,
+      "extra": "hair (down her back), head includes the mask tie, sash (her left hip = image left)",
+      "assembled_canvas": [
+        184,
+        528
+      ]
+    }
+  },
+  "anatomical_mapping": {
+    "anatomical_right": {
+      "front": "_L",
+      "back": "_R",
+      "side": "_near"
+    },
+    "anatomical_left": {
+      "front": "_R",
+      "back": "_L",
+      "side": "_far"
+    }
+  },
+  "common_fields": "file, width, height, pivot (px inside the part image), parent, z, assembled_position (pivot position in assembled_preview.png), rest_rotation_deg, setup_rotation_deg (0 except side far limbs), image_side, anatomical_side, hires{...}; side far limbs have copy_of.",
+  "turnaround": "turnaround.png"
+}
