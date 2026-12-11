@@ -7,12 +7,15 @@ import { cmdApply } from "../packages/rig-cli/src/commands";
 const TARGETS: Record<string, string[]> = {
   justice: ["apps/demo-game/public/justice/character.rig.json", "apps/editor/public/samples/justice.srproj.json"],
   thrust: ["apps/demo-game/public/thrust/character.rig.json", "apps/editor/public/samples/thrust.srproj.json"],
+  shewolf: ["apps/demo-game/public/shewolf/character.rig.json", "apps/editor/public/samples/shewolf.srproj.json"],
 };
 const SCRIPTS: Record<string, string[]> = {
   justice: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts"],
   // Same side clips as Justice, then procedural hair/sash follow-through for every clip without a hand-made one,
   // then every event moved to >= frame 1.
   thrust: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts", "examples/scripts/secondary-motion.ts", "examples/scripts/events-after-first-frame.ts"],
+  // Same as Thrust Girl; secondary-motion.ts gives her ears follow-through in the clips without hand-made ear keys.
+  shewolf: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts", "examples/scripts/secondary-motion.ts", "examples/scripts/events-after-first-frame.ts"],
 };
 
 let failed = 0;

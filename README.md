@@ -8,9 +8,10 @@ editor e o personagem no jogo, então o que você vê no editor é o que roda no
 packages/rig-core   formato (tipos + validação), matemática de ossos, interpolação, renderer PixiJS, loader
 packages/rig-cli    CLI para IA/CI: info, validate, render (GIF/folha de contato), apply (scripts)
 apps/editor         editor (Vite + React + zustand). O viewport usa rig-core + PixiJS direto, fora do React
-apps/demo-game      "jogo" de exemplo (Vite + TS puro, sem React) que carrega a Justice e a Thrust Girl exportadas
+apps/demo-game      "jogo" de exemplo (Vite + TS puro, sem React) que carrega a Justice, a Thrust Girl e a She-Wolf exportadas
 samples-src/justice partes PNG + parts.json da Justice (frente, lado, costas), fonte do exemplo
 samples-src/thrust  partes PNG + parts.json da Thrust Girl (frente, lado, costas, com cabelo e faixa soltos)
+samples-src/shewolf partes PNG + parts.json da She-Wolf (frente, lado, costas, com orelhas e garras soltas)
 scripts/build-sample.ts  gera o projeto e o export de cada personagem de exemplo (pnpm sample)
 scripts/apply-examples.ts  reaplica os scripts de examples/scripts/ nos exemplos gerados (segunda etapa do pnpm sample)
 docs/FORMAT.md      especificação do formato (em inglês)
@@ -29,15 +30,16 @@ pnpm dev          # editor em http://localhost:5173 (abre já com a Justice)
 pnpm dev:game     # demo do jogo em http://localhost:5174
 pnpm test         # testes (vitest) das regras críticas
 pnpm build        # typecheck + build de produção de tudo
-pnpm sample       # regenera os exemplos (Justice e Thrust Girl) a partir de samples-src/ e reaplica examples/scripts/
+pnpm sample       # regenera os exemplos (Justice, Thrust Girl e She-Wolf) a partir de samples-src/ e reaplica examples/scripts/
 pnpm rig <comando>  # CLI (veja "Usando com IA / linha de comando")
 ```
 
 Na primeira vez o editor carrega o exemplo da Justice. Depois disso ele restaura o autosave do navegador
 (localStorage). Para forçar um exemplo use `http://localhost:5173/?sample` (Justice), `http://localhost:5173/?sample=thrust`
-(Thrust Girl) ou o seletor **Sample...** na barra de ferramentas.
+(Thrust Girl), `http://localhost:5173/?sample=shewolf` (She-Wolf) ou o seletor **Sample...** na barra de ferramentas.
 
-No demo do jogo, `1` / `2` (ou os botões `hero`) trocam entre Justice e Thrust Girl; `?character=thrust` abre já com ela.
+No demo do jogo, `1` / `2` / `3` (ou os botões `hero`) trocam entre Justice, Thrust Girl e She-Wolf; `?character=thrust` ou
+`?character=shewolf` abre já com ela.
 Os controles são os mesmos: setas andam, Espaço pula, J soca, K chute giratório, H dano (frente).
 
 ## Fluxo de trabalho
@@ -198,6 +200,33 @@ esquerda dela, `_near` no lado = direita dela). Diferenças no rig: ossos extras
 Fonte: `samples-src/thrust/` (o conjunto completo com referências e ferramentas de recorte fica fora do repositório).
 Animações base: `scripts/thrust-animations.ts`. Projeto do editor: `apps/editor/public/samples/thrust.srproj.json`;
 export do demo: `apps/demo-game/public/thrust/`.
+
+## O que tem no exemplo da She-Wolf
+
+Lutadora adulta, atlética e musculosa, de estilo feral, feita seguindo a ficha da personagem: macacão amarelo justo e
+brilhante, capuz/máscara amarela cobrindo a cabeça inteira (sem cabelo aparente), faixa vermelha nos olhos com lentes
+brancas brilhantes, duas "orelhas" vermelhas pontudas em forma de lâmina nas laterais do capuz (inclinadas para fora e
+para trás; de costas o capuz é amarelo e só as lâminas são vermelhas), boca e queixo à mostra, emblema estilizado de
+pássaro/asas prateado com contorno vermelho (só na frente, as costas são amarelas lisas), luvas longas vermelhas e botas
+vermelhas acima do joelho, ambas com acabamento branco fino, e garras curtas nas pontas dos dedos. Mesmas convenções de
+nomes da Justice. Diferenças no rig: ossos extras `ear_L` / `ear_R` (`ear_near` / `ear_far` no lado, filhos de `head`,
+pivô na raiz da lâmina) e `claws_L` / `claws_R` (`claws_near` / `claws_far`, filhos das mãos, pivô na raiz das garras).
+Esconder o slot `claws_*` recolhe as garras; escalar o osso faz elas "saltarem". Sem cabelo e sem faixa.
+
+* `front`: `idle` (1,4 s, agachada larga e baixa, antebraços erguidos com as garras para fora, respiração pesada, lâminas
+  tremendo), `jump` (bote, garras saltam no ar), `hurt` (piscar vermelho, lâminas para trás, garras recolhidas por
+  alguns frames, evento no frame 1)
+* `side`: `idle` (base feral baixa, tronco inclinado para frente, garras à frente), `walk` (andar de espreita, mais
+  baixo, `footstep` nos frames 1 e 13), `punch` (golpe de garra de cima para baixo, garras saltam, `hit`), `jump`
+  (bote para frente, `takeoff`, `land`), `spin_kick` e todo o catálogo side da Justice, com as orelhas procedurais
+* `back`: `idle`
+* Orelhas: movimento secundário pequeno (até ~7°); nos clipes sem chaves de orelha feitas à mão,
+  `examples/scripts/secondary-motion.ts` gera o atraso.
+* Todos os eventos ficam a pelo menos 1 frame depois de 0 s.
+
+Fonte: `samples-src/shewolf/` (o conjunto completo com referências e ferramentas de recorte fica fora do repositório).
+Animações base: `scripts/shewolf-animations.ts`. Projeto do editor: `apps/editor/public/samples/shewolf.srproj.json`;
+export do demo: `apps/demo-game/public/shewolf/`.
 
 ## Limitações conhecidas (MVP)
 

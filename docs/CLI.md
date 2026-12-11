@@ -137,7 +137,7 @@ Raw data is always available (`rig.data`, `rig.character`); the file is validate
 ### Worked example
 
 `examples/scripts/spin-kick.ts` builds a 0.8 s side-view `spin_kick` (stance → wind-up → body turn → extended kick with a `hit`
-event at 0.4 s → follow-through → landing). `pnpm sample` applies it to the Justice and Thrust Girl sample files.
+event at 0.4 s → follow-through → landing). `pnpm sample` applies it to the Justice, Thrust Girl and She-Wolf sample files.
 
 ```bash
 pnpm rig apply apps/demo-game/public/justice/character.rig.json examples/scripts/spin-kick.ts

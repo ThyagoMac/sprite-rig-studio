@@ -1,5 +1,5 @@
 /**
- * Shared helpers for the sample builders (scripts/build-sample.ts, scripts/thrust-animations.ts).
+ * Shared helpers for the sample builders (scripts/build-sample.ts, scripts/thrust-animations.ts, scripts/shewolf-animations.ts).
  * Animation values are offsets from the setup pose; times are written in seconds from 30 fps frame numbers.
  */
 import type { AnimationData, CurveData, RigViewData } from "../packages/rig-core/src/core";
@@ -47,6 +47,13 @@ export class AnimBuilder {
   color(slot: string, keys: [number, string, CurveData?][]) {
     const tl = (this.anim.slots![slot] ??= {});
     tl.color = keys.map(([fr, color, curve]) => ({ time: f(fr), color, ...(curve ? { curve } : {}) }));
+    return this;
+  }
+  /** Attachment keys (null hides the slot), e.g. retracting claws. */
+  attach(slot: string, keys: [number, string | null][]) {
+    if (!this.view.slots.some((x) => x.name === slot)) throw new Error(`no slot ${slot}`);
+    const tl = (this.anim.slots![slot] ??= {});
+    tl.attachment = keys.map(([fr, name]) => ({ time: f(fr), name }));
     return this;
   }
   event(frame: number, name: string) {

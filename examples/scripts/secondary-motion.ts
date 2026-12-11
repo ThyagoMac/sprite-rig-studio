@@ -1,5 +1,6 @@
 /**
- * Procedural follow-through for "hanging" bones (Thrust Girl's `hair` and `sash`).
+ * Procedural follow-through for "hanging" bones (Thrust Girl's `hair` and `sash`) and for She-Wolf's upright, stiff
+ * `ear_*` bones (no gravity, small clamp, negative swing because the tip points up).
  *
  * For every animation of every view that has a hanging bone but NO keys on it yet (for example `spin_kick` or the
  * side-catalog clips, which were written for Justice), this keys the bone every 2 frames so that it:
@@ -18,7 +19,7 @@ interface Hanging {
   lag: number;
   /** 0 = rotates rigidly with the parent, 1 = always hangs straight down. */
   gravity: number;
-  /** Degrees per (unit/s^2) of sideways pivot acceleration. */
+  /** Degrees per (unit/s^2) of sideways pivot acceleration (negative for parts that point up). */
   swing: number;
   /** Clamp of the resulting local offset (deg). */
   max: number;
@@ -27,6 +28,11 @@ interface Hanging {
 const HANGING: Hanging[] = [
   { bone: "hair", lag: 0.1, gravity: 0.35, swing: 0.0012, max: 10 },
   { bone: "sash", lag: 0.12, gravity: 0.55, swing: 0.002, max: 18 },
+  // She-Wolf: cartilage-stiff ears, a short lag and a few degrees of wobble at most
+  { bone: "ear_L", lag: 0.06, gravity: 0, swing: -0.0006, max: 7 },
+  { bone: "ear_R", lag: 0.06, gravity: 0, swing: -0.0006, max: 7 },
+  { bone: "ear_near", lag: 0.06, gravity: 0, swing: -0.0006, max: 7 },
+  { bone: "ear_far", lag: 0.06, gravity: 0, swing: -0.0006, max: 7 },
 ];
 
 function addFollowThrough(v: ViewApi, anim: string, h: Hanging) {

@@ -60,6 +60,7 @@ export function clearAutosave(): void {
 export const SAMPLES = [
   { id: "justice", name: "Justice" },
   { id: "thrust", name: "Thrust Girl" },
+  { id: "shewolf", name: "She-Wolf" },
 ] as const;
 export type SampleId = (typeof SAMPLES)[number]["id"];
 

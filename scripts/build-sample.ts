@@ -24,6 +24,7 @@ import {
 } from "../packages/rig-core/src/core";
 import { AnimBuilder, E, FPS } from "./sample-anim";
 import { thrustAnimations } from "./thrust-animations";
+import { shewolfAnimations } from "./shewolf-animations";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const VIEWS = ["front", "side", "back"] as const;
@@ -231,6 +232,7 @@ function writeSample(id: string, name: string, views: Record<string, RigViewData
 const SAMPLES: { id: string; name: string; animate: (views: Record<string, RigViewData>) => void }[] = [
   { id: "justice", name: "Justice", animate: justiceAnimations },
   { id: "thrust", name: "Thrust Girl", animate: thrustAnimations },
+  { id: "shewolf", name: "She-Wolf", animate: shewolfAnimations },
 ];
 for (const sample of SAMPLES) {
   const { views, images } = loadViews(sample.id);

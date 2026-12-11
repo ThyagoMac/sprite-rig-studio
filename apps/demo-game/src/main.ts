@@ -13,6 +13,7 @@ app.stage.addChild(ground);
 const CHARACTERS = [
   { id: "justice", name: "Justice", key: "1" },
   { id: "thrust", name: "Thrust Girl", key: "2" },
+  { id: "shewolf", name: "She-Wolf", key: "3" },
 ] as const;
 type CharacterId = (typeof CHARACTERS)[number]["id"];
 const loaded = await Promise.all(CHARACTERS.map((c) => loadCharacter(`./${c.id}/character.rig.json`)));
