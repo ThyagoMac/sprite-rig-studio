@@ -1,0 +1,65 @@
+{
+  "character": "She-Wolf",
+  "scale": {
+    "assembled_height_px": 512,
+    "ingame_height_px": 256,
+    "parts": "2x of in-game",
+    "parts_hires": "~2.1x of parts (source resolution)"
+  },
+  "rotation_convention": "degrees, + = clockwise on screen (y down)",
+  "views": {
+    "front": {
+      "dir": "front/",
+      "facing": "viewer",
+      "pose": "neutral A-pose",
+      "part_count": 20,
+      "limb_suffix": "_L/_R = IMAGE side; front L (image-left) = anatomical RIGHT",
+      "has_setup_rotation": false,
+      "extra": "ear_L/ear_R (red blade ears on the sides of the hood, children of head), claws_L/claws_R (fingertip claws cut from the art, children of the hands; hide the slot to retract)",
+      "assembled_canvas": [
+        184,
+        528
+      ]
+    },
+    "side": {
+      "dir": "side/",
+      "facing": "right (+x), strict profile",
+      "pose": "mid-stride: near leg forward, near arm back",
+      "part_count": 20,
+      "limb_suffix": "_near/_far; near = anatomical RIGHT (closest to viewer), far = anatomical LEFT",
+      "has_setup_rotation": true,
+      "far_limbs": "darkened (x0.84) copies of the near-limb art (incl. claws_far), placed with setup_rotation_deg",
+      "extra": "ear_near (red blade swept back from the eye band, above the head), ear_far (darker copy behind the head), claws_near/claws_far",
+      "assembled_canvas": [
+        254,
+        528
+      ]
+    },
+    "back": {
+      "dir": "back/",
+      "facing": "away from viewer",
+      "pose": "neutral A-pose",
+      "part_count": 20,
+      "limb_suffix": "_L/_R = IMAGE side; back L (image-left) = anatomical LEFT",
+      "has_setup_rotation": false,
+      "extra": "ear_L/ear_R (red blades; the hood is plain yellow from behind), claws_L/claws_R; plain yellow back (no emblem)",
+      "assembled_canvas": [
+        184,
+        528
+      ]
+    }
+  },
+  "same_limb_across_views": {
+    "her_right": [
+      "front *_L",
+      "back *_R",
+      "side *_near"
+    ],
+    "her_left": [
+      "front *_R",
+      "back *_L",
+      "side *_far"
+    ]
+  },
+  "design": "yellow glossy bodysuit and full hood (no hair), red eye band with glowing white lenses, two red blade ears on the hood sides, mouth/chin exposed, silver-white bird emblem with red outline (front only), long red gloves and red thigh-high boots with thin white trim, short claws"
+}
