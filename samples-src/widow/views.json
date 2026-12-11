@@ -1,0 +1,58 @@
+{
+  "character": "Viúva Ametista",
+  "id": "widow",
+  "design": "adult (21+), lean and agile; black, straight, very long hair; glossy purple catsuit with a front zipper; silver shoulder pads, silver forearm bracers, silver belt with a round buckle; purple boots with silver knee pads and silver ankle bands; purple mask over nose and mouth (eyes visible); plain back, no emblem",
+  "scale": {
+    "assembled_height_px": 512,
+    "ingame_height_px": 256,
+    "parts": "2x of in-game",
+    "parts_hires": "~2.1x of parts (source resolution)"
+  },
+  "rotation_convention": "degrees, + = clockwise on screen (y down)",
+  "views": {
+    "front": {
+      "dir": "front/",
+      "facing": "viewer",
+      "pose": "neutral A-pose",
+      "part_count": 17,
+      "limb_suffix": "_L/_R = IMAGE side; front L (image-left) = anatomical RIGHT",
+      "has_setup_rotation": false,
+      "extra": "hair (the two long locks beside the neck, child of head)",
+      "assembled_canvas": [
+        184,
+        528
+      ]
+    },
+    "side": {
+      "dir": "side/",
+      "facing": "right (+x), strict profile",
+      "pose": "mid-stride: near leg forward, near arm back",
+      "part_count": 20,
+      "limb_suffix": "_near/_far; near = anatomical RIGHT (closest to viewer), far = anatomical LEFT",
+      "has_setup_rotation": true,
+      "far_limbs": "darkened (x0.84) copies of the near-limb art, placed with setup_rotation_deg",
+      "extra": "hair > hair_mid > hair_tip (3-bone chain down her back), blade (amethyst crystal blade, child of hand_near)",
+      "assembled_canvas": [
+        254,
+        528
+      ]
+    },
+    "back": {
+      "dir": "back/",
+      "facing": "away from viewer",
+      "pose": "neutral A-pose",
+      "part_count": 19,
+      "limb_suffix": "_L/_R = IMAGE side; back L (image-left) = anatomical LEFT",
+      "has_setup_rotation": false,
+      "extra": "hair > hair_mid > hair_tip (3-bone chain over the back); plain back (no emblem)",
+      "assembled_canvas": [
+        184,
+        528
+      ]
+    }
+  },
+  "files": {
+    "turnaround": "turnaround.png",
+    "blade_art": "blade/reference/"
+  }
+}
