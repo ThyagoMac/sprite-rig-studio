@@ -2,7 +2,7 @@ import { useEditor, editor } from "../state/store";
 import { emptyDoc } from "../state/store";
 import { pickFiles } from "../io/files";
 import { handleFiles } from "../io/importActions";
-import { loadSample, saveProjectFile, clearAutosave } from "../io/project";
+import { loadSample, saveProjectFile, clearAutosave, SAMPLES, isSampleId, sampleName } from "../io/project";
 import { exportZip } from "../io/bundle";
 import { viewportApi } from "../viewport/ViewportController";
 import type { Tool } from "../state/types";
@@ -76,16 +76,27 @@ export function Toolbar() {
         <button title="Export zip for the game: character.rig.json + atlas.json + atlas.png (Ctrl+E)" onClick={doExport}>
           Export
         </button>
-        <button
-          title="Load the Justice sample project"
-          onClick={async () => {
-            if (!confirm("Load the Justice sample? Current work is replaced (save first if needed).")) return;
-            s().loadDoc(await loadSample(), "Loaded Justice sample");
+        <select
+          title="Load a sample project (replaces the current work)"
+          value=""
+          onChange={async (e) => {
+            const id = e.target.value;
+            e.target.value = "";
+            if (!isSampleId(id)) return;
+            if (!confirm(`Load the ${sampleName(id)} sample? Current work is replaced (save first if needed).`)) return;
+            s().loadDoc(await loadSample(id), `Loaded ${sampleName(id)} sample`);
             setTimeout(() => viewportApi.current?.fit(), 50);
           }}
         >
-          Sample
-        </button>
+          <option value="" disabled>
+            Sample...
+          </option>
+          {SAMPLES.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
       </div>
       <div className="group">
         <button disabled={!canUndo} title="Undo (Ctrl+Z)" onClick={() => s().undo()}>

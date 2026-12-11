@@ -8,7 +8,7 @@ import { Viewport } from "./viewport/Viewport";
 import { useEditor, editor } from "./state/store";
 import { installShortcuts, SHORTCUTS } from "./shortcuts";
 import { handleFiles } from "./io/importActions";
-import { autosave, loadAutosave, loadSample } from "./io/project";
+import { autosave, isSampleId, loadAutosave, loadSample, sampleName } from "./io/project";
 import { viewportApi } from "./viewport/ViewportController";
 
 export function App() {
@@ -19,14 +19,18 @@ export function App() {
 
   useEffect(() => installShortcuts(), []);
 
-  // Startup: ?sample forces the sample, otherwise autosave, otherwise the sample.
+  // Startup: ?sample (or ?sample=thrust) forces a sample, otherwise autosave, otherwise the Justice sample.
   useEffect(() => {
     void (async () => {
       const params = new URLSearchParams(location.search);
       try {
         const auto = params.has("sample") ? null : await loadAutosave();
         if (auto) editor().loadDoc(auto, "Restored autosave");
-        else editor().loadDoc(await loadSample(), "Loaded Justice sample");
+        else {
+          const wanted = params.get("sample");
+          const id = isSampleId(wanted) ? wanted : "justice";
+          editor().loadDoc(await loadSample(id), `Loaded ${sampleName(id)} sample`);
+        }
       } catch (e) {
         editor().setStatus(`Startup: ${e instanceof Error ? e.message : e}`);
       }
