@@ -678,7 +678,7 @@ function addDownIdle(rig: RigApi) {
 }
 
 /** 0.9 s is the midpoint of 0.8–1.0. Opposite arm and leg reach. */
-function addCrawl(rig: RigApi, boot: number) {
+function addCrawl(rig: RigApi, _boot: number) {
   const duration = 0.9;
   const keys: Key[] = [];
   for (let i = 0; i <= 6; i++) {
@@ -711,7 +711,7 @@ function addCrawl(rig: RigApi, boot: number) {
   dropContacts(rig, "crawl", keys.map((key) => key.t), ["shin_near", "shin_far", "hand_near", "hand_far"], -36);
 }
 
-function addAllFours(rig: RigApi, boot: number) {
+function addAllFours(rig: RigApi, _boot: number) {
   const breathe: PoseSpec = {
     ...fours,
     torso: { rotate: 4, scale: [1.012, 1.022] },
@@ -726,7 +726,7 @@ function addAllFours(rig: RigApi, boot: number) {
   dropContacts(rig, "all_fours", [0, 1, 2], ["shin_near", "shin_far", "hand_near", "hand_far"], -36);
 }
 
-function addGrabStruggle(rig: RigApi, boot: number) {
+function addGrabStruggle(rig: RigApi, _boot: number) {
   const back: PoseSpec = {
     ...fours,
     pelvis: { rotate: 68, x: -10, y: 140 },
@@ -771,7 +771,7 @@ function addGrabStruggle(rig: RigApi, boot: number) {
  * The duration column says "em cena" and the only number is about 4.8 s.
  * The clip is that long, loops, and stays in place: the container is what the winner drags.
  */
-function addDrag(rig: RigApi, boot: number) {
+function addDrag(rig: RigApi, _boot: number) {
   const duration = 4.8;
   const keys: Key[] = [];
   const step = 0.2;
