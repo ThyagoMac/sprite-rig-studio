@@ -61,6 +61,7 @@ export const SAMPLES = [
   { id: "justice", name: "Justice" },
   { id: "thrust", name: "Thrust Girl" },
   { id: "shewolf", name: "She-Wolf" },
+  { id: "widow", name: "Viúva Ametista" },
 ] as const;
 export type SampleId = (typeof SAMPLES)[number]["id"];
 

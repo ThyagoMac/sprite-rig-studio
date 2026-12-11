@@ -1,6 +1,7 @@
 /**
- * Procedural follow-through for "hanging" bones (Thrust Girl's `hair` and `sash`) and for She-Wolf's upright, stiff
- * `ear_*` bones (no gravity, small clamp, negative swing because the tip points up).
+ * Procedural follow-through for "hanging" bones (Thrust Girl's `hair` and `sash`, Viúva Ametista's `hair` -> `hair_mid`
+ * -> `hair_tip` chain, handled link by link in list order) and for She-Wolf's upright, stiff `ear_*` bones (no gravity,
+ * small clamp, negative swing because the tip points up).
  *
  * For every animation of every view that has a hanging bone but NO keys on it yet (for example `spin_kick` or the
  * side-catalog clips, which were written for Justice), this keys the bone every 2 frames so that it:
@@ -27,6 +28,9 @@ interface Hanging {
 
 const HANGING: Hanging[] = [
   { bone: "hair", lag: 0.1, gravity: 0.35, swing: 0.0012, max: 10 },
+  // Viúva Ametista: the links of her long hair chain (after `hair`, so each link follows the one above)
+  { bone: "hair_mid", lag: 0.12, gravity: 0.45, swing: 0.0018, max: 10 },
+  { bone: "hair_tip", lag: 0.14, gravity: 0.5, swing: 0.0024, max: 12 },
   { bone: "sash", lag: 0.12, gravity: 0.55, swing: 0.002, max: 18 },
   // She-Wolf: cartilage-stiff ears, a short lag and a few degrees of wobble at most
   { bone: "ear_L", lag: 0.06, gravity: 0, swing: -0.0006, max: 7 },

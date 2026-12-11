@@ -8,6 +8,7 @@ const TARGETS: Record<string, string[]> = {
   justice: ["apps/demo-game/public/justice/character.rig.json", "apps/editor/public/samples/justice.srproj.json"],
   thrust: ["apps/demo-game/public/thrust/character.rig.json", "apps/editor/public/samples/thrust.srproj.json"],
   shewolf: ["apps/demo-game/public/shewolf/character.rig.json", "apps/editor/public/samples/shewolf.srproj.json"],
+  widow: ["apps/demo-game/public/widow/character.rig.json", "apps/editor/public/samples/widow.srproj.json"],
 };
 const SCRIPTS: Record<string, string[]> = {
   justice: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts"],
@@ -16,6 +17,8 @@ const SCRIPTS: Record<string, string[]> = {
   thrust: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts", "examples/scripts/secondary-motion.ts", "examples/scripts/events-after-first-frame.ts"],
   // Same as Thrust Girl; secondary-motion.ts gives her ears follow-through in the clips without hand-made ear keys.
   shewolf: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts", "examples/scripts/secondary-motion.ts", "examples/scripts/events-after-first-frame.ts"],
+  // Same again; secondary-motion.ts drives her hair chain (hair -> hair_mid -> hair_tip) in every clip.
+  widow: ["examples/scripts/spin-kick.ts", "examples/scripts/side-catalog.ts", "examples/scripts/secondary-motion.ts", "examples/scripts/events-after-first-frame.ts"],
 };
 
 let failed = 0;

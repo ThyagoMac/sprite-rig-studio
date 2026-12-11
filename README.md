@@ -8,10 +8,11 @@ editor e o personagem no jogo, então o que você vê no editor é o que roda no
 packages/rig-core   formato (tipos + validação), matemática de ossos, interpolação, renderer PixiJS, loader
 packages/rig-cli    CLI para IA/CI: info, validate, render (GIF/folha de contato), apply (scripts)
 apps/editor         editor (Vite + React + zustand). O viewport usa rig-core + PixiJS direto, fora do React
-apps/demo-game      "jogo" de exemplo (Vite + TS puro, sem React) que carrega a Justice, a Thrust Girl e a She-Wolf exportadas
+apps/demo-game      "jogo" de exemplo (Vite + TS puro, sem React) que carrega a Justice, a Thrust Girl, a She-Wolf e a Viúva Ametista exportadas
 samples-src/justice partes PNG + parts.json da Justice (frente, lado, costas), fonte do exemplo
 samples-src/thrust  partes PNG + parts.json da Thrust Girl (frente, lado, costas, com cabelo e faixa soltos)
 samples-src/shewolf partes PNG + parts.json da She-Wolf (frente, lado, costas, com orelhas e garras soltas)
+samples-src/widow   partes PNG + parts.json da Viúva Ametista (frente, lado, costas, com cadeia de cabelo e lâmina de cristal)
 scripts/build-sample.ts  gera o projeto e o export de cada personagem de exemplo (pnpm sample)
 scripts/apply-examples.ts  reaplica os scripts de examples/scripts/ nos exemplos gerados (segunda etapa do pnpm sample)
 docs/FORMAT.md      especificação do formato (em inglês)
@@ -30,16 +31,17 @@ pnpm dev          # editor em http://localhost:5173 (abre já com a Justice)
 pnpm dev:game     # demo do jogo em http://localhost:5174
 pnpm test         # testes (vitest) das regras críticas
 pnpm build        # typecheck + build de produção de tudo
-pnpm sample       # regenera os exemplos (Justice, Thrust Girl e She-Wolf) a partir de samples-src/ e reaplica examples/scripts/
+pnpm sample       # regenera os exemplos (Justice, Thrust Girl, She-Wolf e Viúva Ametista) a partir de samples-src/ e reaplica examples/scripts/
 pnpm rig <comando>  # CLI (veja "Usando com IA / linha de comando")
 ```
 
 Na primeira vez o editor carrega o exemplo da Justice. Depois disso ele restaura o autosave do navegador
 (localStorage). Para forçar um exemplo use `http://localhost:5173/?sample` (Justice), `http://localhost:5173/?sample=thrust`
-(Thrust Girl), `http://localhost:5173/?sample=shewolf` (She-Wolf) ou o seletor **Sample...** na barra de ferramentas.
+(Thrust Girl), `http://localhost:5173/?sample=shewolf` (She-Wolf),
+`http://localhost:5173/?sample=widow` (Viúva Ametista) ou o seletor **Sample...** na barra de ferramentas.
 
-No demo do jogo, `1` / `2` / `3` (ou os botões `hero`) trocam entre Justice, Thrust Girl e She-Wolf; `?character=thrust` ou
-`?character=shewolf` abre já com ela.
+No demo do jogo, `1` / `2` / `3` / `4` (ou os botões `hero`) trocam entre Justice, Thrust Girl, She-Wolf e Viúva Ametista;
+`?character=thrust`, `?character=shewolf` ou `?character=widow` abre já com ela.
 Os controles são os mesmos: setas andam, Espaço pula, J soca, K chute giratório, H dano (frente).
 
 ## Fluxo de trabalho
@@ -227,6 +229,38 @@ Esconder o slot `claws_*` recolhe as garras; escalar o osso faz elas "saltarem".
 Fonte: `samples-src/shewolf/` (o conjunto completo com referências e ferramentas de recorte fica fora do repositório).
 Animações base: `scripts/shewolf-animations.ts`. Projeto do editor: `apps/editor/public/samples/shewolf.srproj.json`;
 export do demo: `apps/demo-game/public/shewolf/`.
+
+## O que tem no exemplo da Viúva Ametista
+
+Personagem do próprio autor, feita seguindo a ficha: mulher adulta, experiente, magra e ágil (a mais rápida da equipe,
+com menos força bruta), cabelo preto liso e MUITO longo, macacão roxo brilhante com zíper na frente, ombreiras
+prateadas, braçadeiras prateadas nos antebraços, cinto prateado com fivela redonda, botas roxas com joelheiras e
+detalhes prateados no tornozelo, máscara roxa cobrindo nariz e boca (olhos à mostra) e costas lisas, sem emblema.
+Poderes: andar nas sombras e lâminas/adagas de cristal de ametista. Mesmas convenções de nomes da Justice. Diferenças
+no rig:
+
+* Cabelo em cadeia: `hair` (filho de `head`) → `hair_mid` → `hair_tip` no lado e nas costas (na frente só `hair`, as
+  duas mechas que caem sobre os ombros). Cada elo começa um pouco acima do corte e fica por baixo do anterior, para não
+  abrir buraco ao dobrar.
+* `blade` (só no lado, filho de `hand_near`): lâmina de cristal de ametista. O slot fica **escondido** na pose de
+  setup e só aparece (com um "pop" de escala) quando ela ataca.
+* Temperamento calmo, frio e calculista: os idles são quase parados (contraste com a She-Wolf), e os golpes são curtos
+  e rápidos.
+
+* `front`: `idle` (2,4 s, imóvel e equilibrada, uma respiração lenta), `jump` (0,75 s, leve e rápido), `hurt`
+  (recuo curto e controlado, piscar vermelho, evento no frame 1)
+* `side`: `idle` (postura parada, só a respiração e o cabelo assentando), `walk` (andar ereto e leve, `footstep` nos
+  frames 1 e 13), `punch` (golpe assinatura: a lâmina de ametista surge na mão no frame 1, estocada reta em avanço com
+  `hit` no frame 5, a lâmina some no fim; 0,47 s), `jump` (`takeoff`, `land`), `spin_kick` e todo o catálogo side da
+  Justice, com o cabelo procedural
+* `back`: `idle`
+* Cabelo: nos clipes sem chaves de cabelo feitas à mão, `examples/scripts/secondary-motion.ts` gera o atraso elo por
+  elo (`hair`, depois `hair_mid`, depois `hair_tip`).
+* Todos os eventos ficam a pelo menos 1 frame depois de 0 s.
+
+Fonte: `samples-src/widow/` (o conjunto completo com referências e ferramentas de recorte fica fora do repositório).
+Animações base: `scripts/widow-animations.ts`. Projeto do editor: `apps/editor/public/samples/widow.srproj.json`;
+export do demo: `apps/demo-game/public/widow/`.
 
 ## Limitações conhecidas (MVP)
 

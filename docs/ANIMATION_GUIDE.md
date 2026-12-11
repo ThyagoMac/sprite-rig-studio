@@ -12,7 +12,7 @@ Rule of thumb: **never call an animation done without looking at a rendered cont
 * A character has **one full rig per view** (`front`, `side`, `back`). Animations belong to a view
   (`views.side.animations.walk`); the same name may exist in several views with different keys.
 * **Skins** are costume/variation swaps **inside one view** (same skeleton, other images). Never use a skin for a view.
-* Check the real names before writing a script: `pnpm rig info <path>`. All samples (Justice, Thrust Girl, She-Wolf): 30 fps, default view `side`.
+* Check the real names before writing a script: `pnpm rig info <path>`. All samples (Justice, Thrust Girl, She-Wolf, Viúva Ametista): 30 fps, default view `side`.
 
 ### Limb suffixes (all samples)
 
@@ -129,6 +129,45 @@ root                              root
   short lag. Key `ear_*` yourself and the script leaves that clip alone.
 * Her stance is lower and wider than Justice's: when a Justice clip (side catalog) blends into her idle, expect a
   bigger pose change in the mix.
+
+### Bone trees of the Viúva Ametista sample (`widow`)
+
+Same limb names and suffix rules as Justice, no sash/ears/claws. Extra bones:
+
+* `hair` (child of `head`): her very long black hair. In front it is one piece (the two locks over the shoulders,
+  drawn above the torso and below neck/head); in side and back it is a **chain** `hair` → `hair_mid` → `hair_tip`,
+  each link drawn under the one above it (and overlapping it by ~20 px, so bending does not open gaps).
+* `blade` (side only, child of `hand_near`): the amethyst crystal blade, pivot at the grip. Its slot attachment is
+  **`null` in the setup pose**; key it to `"blade"` while she attacks (base `punch` shows it on frame 1 with a scale
+  pop and hides it again at the end). Justice clips never show it.
+* `secondary-motion.ts` handles the chain link by link (`hair`, then `hair_mid`, then `hair_tip`, each with a bit more
+  lag and gravity), so every clip without hand keys gets follow-through. Hand keys on a link win for that link only.
+* Her idles are almost still (calm, cold, calculating); keep new clips short and snappy (she is the fastest).
+
+```
+FRONT (18 bones)                  SIDE (21 bones, default view)       BACK (20 bones)
+root                              root                                root
+└ pelvis                          └ pelvis                            └ pelvis
+  ├ torso                           ├ torso                             ├ torso
+  │ ├ upper_arm_L   10.5            │ ├ upper_arm_far  -27              │ ├ upper_arm_L / _R  ±10.5
+  │ │ └ forearm_L    3.4            │ │ └ forearm_far  -10.6            │ │ └ forearm   ±3.4
+  │ │   └ hand_L   -13.9            │ │   └ hand_far    18.7            │ │   └ hand   ∓13.9
+  │ ├ upper_arm_R  -10.5            │ ├ neck                            │ └ neck
+  │ │ └ forearm_R   -3.4            │ │ └ head                          │   └ head
+  │ │   └ hand_R    13.9            │ │   └ hair                        │     └ hair
+  │ └ neck                          │ │     └ hair_mid                  │       └ hair_mid
+  │   └ head                        │ │       └ hair_tip                │         └ hair_tip
+  │     └ hair                      │ └ upper_arm_near  11.7            ├ thigh_L / _R  ±6.9
+  ├ thigh_L          6.9            │   └ forearm_near  -1.6            │ └ shin  ∓1
+  │ └ shin_L        -1              │     └ hand_near   -7.4            │   └ foot  ∓5.9
+  │   └ foot_L      -5.9            │       └ blade     -2.7
+  └ thigh_R         -6.9            ├ thigh_far        25.8
+    └ shin_R         1              │ └ shin_far        -9
+      └ foot_R       5.9            │   └ foot_far      -0.8
+                                    └ thigh_near      -17.4
+                                      └ shin_near        0.2
+                                        └ foot_near     17.2
+```
 
 * Side and back limbs have **non-zero setup rotations**: the setup pose is a mid-stride / A-pose, not "straight".
   Use `{ absolute: true }` in `pose()/poses()` to think in absolute local angles ("thigh at −90° = pointing forward").
@@ -291,19 +330,19 @@ Rules of thumb:
 
 * Sample animations are **generated**: `scripts/build-sample.ts` builds every sample (`samples-src/<id>` →
   `apps/demo-game/public/<id>/` + `apps/editor/public/samples/<id>.srproj.json`; base clips in `build-sample.ts`
-  for Justice, `scripts/thrust-animations.ts` for Thrust Girl and `scripts/shewolf-animations.ts` for She-Wolf), then `scripts/apply-examples.ts` re-applies the
-  example scripts: `spin-kick.ts` + `side-catalog.ts` to all of them, and on Thrust Girl and She-Wolf also `secondary-motion.ts` and
+  for Justice, `scripts/thrust-animations.ts` for Thrust Girl `scripts/shewolf-animations.ts` for She-Wolf and `scripts/widow-animations.ts` for Viúva Ametista), then `scripts/apply-examples.ts` re-applies the
+  example scripts: `spin-kick.ts` + `side-catalog.ts` to all of them, and on Thrust Girl, She-Wolf and Viúva Ametista also `secondary-motion.ts` and
   `events-after-first-frame.ts`.
 * **Never hand-edit `apps/*/public/**`**: `pnpm sample` overwrites them. Put new/fixed animations in a script in
   `examples/scripts/` (use `{ overwrite: true }` so it is idempotent) and add it to `scripts/apply-examples.ts`,
-  or edit `scripts/build-sample.ts` / `scripts/thrust-animations.ts` / `scripts/shewolf-animations.ts` for the base animations.
+  or edit `scripts/build-sample.ts` / `scripts/thrust-animations.ts` / `scripts/shewolf-animations.ts` / `scripts/widow-animations.ts` for the base animations.
 * Workflow: write script → `pnpm rig apply <copy> script.ts --dry-run` → apply → render → review → `pnpm sample`
   → `pnpm rig validate` → `pnpm test` → `pnpm build`.
 
 ### How the game consumes it
 
 * Export bundle (editor `Ctrl+E`, or `apply --out x.zip`): `character.rig.json` + `atlas.json` + `atlas.png`.
-  The demo game reads `apps/demo-game/public/justice/` and `apps/demo-game/public/thrust/` and `apps/demo-game/public/shewolf/` (keys 1/2/3 switch).
+  The demo game reads `apps/demo-game/public/justice/`, `apps/demo-game/public/thrust/`, `apps/demo-game/public/shewolf/` and `apps/demo-game/public/widow/` (keys 1/2/3/4 switch).
 * Runtime (`rig-core`, PixiJS):
 
 ```ts
